@@ -1,0 +1,456 @@
+{
+  "metadata": {
+    "version": "1.0.0",
+    "provenance": "Curated and drafted against verified transcript windows in chunks.pkl (pending independent human native-speaker review for Hindi/Hinglish phrasing).",
+    "corpus": "38 Hindi ML lectures by Krish Naik (~12.71 hrs, 17,619 Whisper-translated English chunks)",
+    "counts": {
+      "answerable_videos": 38,
+      "parallel_queries_total": 114,
+      "unanswerable_uncovered_ml": 10,
+      "unanswerable_off_topic": 6
+    },
+    "note": "Video 11 in legacy eval/questions.json asks about continuous features, whereas Video 11 actually covers Naive Bayes probability calculations on categorical features (Play Tennis / sunny example)."
+  },
+  "answerable": [
+    {
+      "id": "v01",
+      "expected_video": "1",
+      "expected_window": [580, 1140],
+      "en": "What is machine learning and what are its main types?",
+      "hinglish": "Machine learning kya hota hai aur iske main types kya hain?",
+      "hi": "मशीन लर्निंग क्या है और इसके मुख्य प्रकार क्या हैं?",
+      "reference_points": "Introduces ML as a subset of AI using data to learn patterns (e.g., recommendations, self-driving), and distinguishes supervised vs unsupervised learning types."
+    },
+    {
+      "id": "v02",
+      "expected_video": "2",
+      "expected_window": [420, 2100],
+      "en": "How does simple linear regression find the best fit line using theta and cost function?",
+      "hinglish": "Simple linear regression theta aur cost function use karke best fit line kaise banata hai?",
+      "hi": "सरल रैखिक प्रतिगमन थीटा और कॉस्ट फंक्शन का उपयोग करके बेस्ट फिट लाइन कैसे बनाता है?",
+      "reference_points": "Explains the linear hypothesis h_theta(x), adjusting slope/intercept theta parameters, and minimizing error/cost to obtain the best fit line."
+    },
+    {
+      "id": "v03",
+      "expected_video": "3",
+      "expected_window": [390, 750],
+      "en": "How do you implement linear regression in Python and invert scaling on predictions?",
+      "hinglish": "Python me linear regression kaise implement karein aur scaling inverse kaise karte hain?",
+      "hi": "पायथन में लीनियर रिग्रेशन कैसे लागू करें और स्केलिंग को इनवर्स कैसे करें?",
+      "reference_points": "Shows building a DataFrame, scaling features with StandardScaler, fitting LinearRegression in sklearn, and using inverse_transform."
+    },
+    {
+      "id": "v04",
+      "expected_video": "4",
+      "expected_window": [60, 420],
+      "en": "What is the formula for mean squared error (MSE) and how does gradient descent relate to it?",
+      "hinglish": "Mean squared error ka formula kya hai aur gradient descent se kaise juda hai?",
+      "hi": "मीन स्क्वायर्ड एरर का सूत्र क्या है और यह ग्रेडिएंट डिसेंट से कैसे जुड़ा है?",
+      "reference_points": "Gives MSE formula (1/n) * sum((y_i - y_hat_i)^2) and explains minimizing the cost function toward global minima with gradient descent."
+    },
+    {
+      "id": "v05",
+      "expected_video": "5",
+      "expected_window": [480, 1060],
+      "en": "How does Lasso regression perform feature selection mathematically?",
+      "hinglish": "Lasso regression mathematically feature selection kaise karta hai?",
+      "hi": "लैसो रिग्रेशन गणितीय रूप से फीचर सेलेक्शन कैसे करता है?",
+      "reference_points": "Explains L1 penalty / absolute value regularization term added to the residual sum of squares that can drive feature coefficients to zero."
+    },
+    {
+      "id": "v06",
+      "expected_video": "6",
+      "expected_window": [120, 840],
+      "en": "How do you implement and tune Ridge and Lasso regression in scikit-learn?",
+      "hinglish": "Scikit-learn me Ridge aur Lasso regression kaise implement aur tune karein?",
+      "hi": "स्किकिट-लर्न में रिज और लैसो रिग्रेशन को कैसे लागू और ट्यून करें?",
+      "reference_points": "Demonstrates sklearn Ridge/Lasso regression, alpha hyperparameter tuning, and GridSearchCV with scoring parameters."
+    },
+    {
+      "id": "v07",
+      "expected_video": "7",
+      "expected_window": [0, 620],
+      "en": "What is ElasticNet regression and how does it combine Ridge and Lasso?",
+      "hinglish": "ElasticNet regression kya hai aur ye Ridge aur Lasso ko kaise combine karta hai?",
+      "hi": "इलास्टिकनेट रिग्रेशन क्या है और यह रिज और लैसो को कैसे जोड़ता है?",
+      "reference_points": "Explains ElasticNet combines both L1 (Lasso) and L2 (Ridge) regularization penalties to reduce overfitting."
+    },
+    {
+      "id": "v08",
+      "expected_video": "8",
+      "expected_window": [600, 960],
+      "en": "How does logistic regression use the sigmoid function for classification?",
+      "hinglish": "Logistic regression classification ke liye sigmoid function kaise use karta hai?",
+      "hi": "लॉजिस्टिक रिग्रेशन क्लासिफिकेशन के लिए सिग्मॉइड फंक्शन का उपयोग कैसे करता है?",
+      "reference_points": "Explains binary classification (y in 0,1) and squashing the linear output z through the sigmoid function g(z) = 1 / (1 + e^-z)."
+    },
+    {
+      "id": "v09",
+      "expected_video": "9",
+      "expected_window": [540, 720],
+      "en": "How do you tune penalty and C hyperparameters in logistic regression with GridSearchCV?",
+      "hinglish": "GridSearchCV se logistic regression ke penalty aur C hyperparameter kaise tune karein?",
+      "hi": "ग्रिडसर्चसीवी के साथ लॉजिस्टिक रिग्रेशन में पेनल्टी और C हाइपरपैरामीटर कैसे ट्यून करें?",
+      "reference_points": "Shows using GridSearchCV in Python to tune logistic regression hyperparameters including penalty and C."
+    },
+    {
+      "id": "v10",
+      "expected_video": "10",
+      "expected_window": [300, 520],
+      "en": "What is Bayes theorem and how is probability calculated in Naive Bayes?",
+      "hinglish": "Bayes theorem kya hota hai aur Naive Bayes me probability kaise calculate hoti hai?",
+      "hi": "बेयस प्रमेय क्या है और नाइव बेयस में प्रायिकता की गणना कैसे की जाती है?",
+      "reference_points": "Explains conditional probability and Bayes theorem using class/color probability examples."
+    },
+    {
+      "id": "v11",
+      "expected_video": "11",
+      "expected_window": [480, 1200],
+      "en": "How does Naive Bayes multiply conditional probabilities for categorical features like sunny outlook?",
+      "hinglish": "Naive Bayes sunny jaise categorical features ke liye conditional probabilities ko kaise multiply karta hai?",
+      "hi": "नाइव बेयस सनी जैसे कैटेगोरिकल फीचर्स के लिए कंडीशनल प्रायिकताओं को कैसे गुणा करता है?",
+      "reference_points": "Walks through computing P(Yes | features) by multiplying likelihoods of independent categorical features (e.g., sunny outlook = 2/9)."
+    },
+    {
+      "id": "v12",
+      "expected_video": "12",
+      "expected_window": [380, 580],
+      "en": "How does K-Nearest Neighbours classify a new point based on nearby categories?",
+      "hinglish": "K-Nearest Neighbours nearby categories ke basis par naye point ko kaise classify karta hai?",
+      "hi": "के-नियरेस्ट नेबर्स पास की श्रेणियों के आधार पर नए पॉइंट को कैसे क्लासिफाई करता है?",
+      "reference_points": "Explains finding the K closest neighboring points by distance and assigning the majority category among them."
+    },
+    {
+      "id": "v13",
+      "expected_video": "13",
+      "expected_window": [560, 760],
+      "en": "What is the bias-variance tradeoff, overfitting, and underfitting?",
+      "hinglish": "Bias-variance tradeoff, overfitting aur underfitting kya hote hain?",
+      "hi": "बायस-वेरियंस ट्रेडऑफ, ओवरफिटिंग और अंडरफिटिंग क्या हैं?",
+      "reference_points": "Distinguishes underfitting (high training error and high test error / high bias) from overfitting (low training error, high test error / high variance)."
+    },
+    {
+      "id": "v14",
+      "expected_video": "14",
+      "expected_window": [720, 1300],
+      "en": "What are precision, recall, and the F-beta score?",
+      "hinglish": "Precision, recall aur F-beta score kya hote hain?",
+      "hi": "प्रिसिजन, रिकॉल और एफ-बीटा स्कोर क्या होते हैं?",
+      "reference_points": "Covers precision, recall, F1/F-beta score formula with (1 + beta^2) balancing precision and recall."
+    },
+    {
+      "id": "v15",
+      "expected_video": "15",
+      "expected_window": [200, 380],
+      "en": "How does a support vector machine classifier use hyperplanes and marginal planes?",
+      "hinglish": "Support vector machine classifier hyperplanes aur marginal planes kaise use karta hai?",
+      "hi": "सपोर्ट वेक्टर मशीन क्लासिफायर हाइपरप्लेन और मार्जिनल प्लेन का उपयोग कैसे करता है?",
+      "reference_points": "Explains constructing a separating hyperplane with two marginal planes to maximize margin between classes."
+    },
+    {
+      "id": "v16",
+      "expected_video": "16",
+      "expected_window": [120, 640],
+      "en": "How does Support Vector Regression use marginal planes and the epsilon tube?",
+      "hinglish": "Support Vector Regression marginal planes aur epsilon tube kaise use karta hai?",
+      "hi": "सपोर्ट वेक्टर रिग्रेशन मार्जिनल प्लेन और एप्सिलॉन ट्यूब का उपयोग कैसे करता है?",
+      "reference_points": "Explains fitting a best-fit line with marginal planes defining an epsilon-insensitive margin/tube in SVR."
+    },
+    {
+      "id": "v17",
+      "expected_video": "17",
+      "expected_window": [440, 640],
+      "en": "How do SVM kernels transform data into higher dimensions to make it linearly separable?",
+      "hinglish": "SVM kernels data ko higher dimensions me transform karke linearly separable kaise banate hain?",
+      "hi": "एसवीएम कर्नेल डेटा को उच्च आयामों में बदलकर लीनियरली सेपरेबल कैसे बनाते हैं?",
+      "reference_points": "Explains mapping non-linearly separable 1D/lower-dimensional points into higher dimensions (e.g., 2D x, y coordinates) so a linear separator works."
+    },
+    {
+      "id": "v18",
+      "expected_video": "18",
+      "expected_window": [640, 1600],
+      "en": "How does a decision tree split pure vs impure nodes using entropy and information gain?",
+      "hinglish": "Decision tree entropy aur information gain use karke pure aur impure nodes kaise split karta hai?",
+      "hi": "डिसीजन ट्री एन्ट्रॉपी और इन्फॉर्मेशन गेन का उपयोग करके प्योर और इम्प्योर नोड्स को कैसे स्प्लिट करता है?",
+      "reference_points": "Contrasts pure leaf splits (all one class) with impure splits (mixed classes) and selecting splits using entropy/gini/information gain."
+    },
+    {
+      "id": "v19",
+      "expected_video": "19",
+      "expected_window": [120, 320],
+      "en": "Why do unconstrained decision trees overfit and what are pre-pruning and post-pruning?",
+      "hinglish": "Bina constraints wale decision trees overfit kyun karte hain aur pre-pruning vs post-pruning kya hai?",
+      "hi": "बिना बाधा के डिसीजन ट्री ओवरफिट क्यों करते हैं और प्री-प्रूनिंग और पोस्ट-प्रूनिंग क्या हैं?",
+      "reference_points": "Explains that without hyperparameters a decision tree splits all the way to pure leaf nodes, motivating pre-pruning and post-pruning."
+    },
+    {
+      "id": "v20",
+      "expected_video": "20",
+      "expected_window": [650, 830],
+      "en": "How do you apply post-pruning to a decision tree in Python to stop unnecessary splits?",
+      "hinglish": "Python me unnecessary splits rokne ke liye decision tree par post-pruning kaise lagayein?",
+      "hi": "अनावश्यक स्प्लिट्स रोकने के लिए पायथन में डिसीजन ट्री पर पोस्ट-प्रूनिंग कैसे लागू करें?",
+      "reference_points": "Walks through visualizing tree splits (e.g., Iris/versicolor/virginica counts) and trimming unnecessary lower splits via post-pruning (max_depth)."
+    },
+    {
+      "id": "v21",
+      "expected_video": "21",
+      "expected_window": [120, 300],
+      "en": "What is pre-pruning in decision trees and when are its parameters applied?",
+      "hinglish": "Decision trees me pre-pruning kya hota hai aur iske parameters kab lagaye jaate hain?",
+      "hi": "डिसीजन ट्री में प्री-प्रूनिंग क्या है और इसके पैरामीटर कब लागू किए जाते हैं?",
+      "reference_points": "Explains pre-pruning applies hyperparameters during tree construction rather than pruning after full growth, typically tuned with GridSearchCV."
+    },
+    {
+      "id": "v22",
+      "expected_video": "22",
+      "expected_window": [380, 540],
+      "en": "How does decision tree regression split nodes using variance reduction?",
+      "hinglish": "Decision tree regression variance reduction use karke nodes kaise split karta hai?",
+      "hi": "डिसीजन ट्री रिग्रेशन वेरियंस रिडक्शन का उपयोग करके नोड्स को कैसे स्प्लिट करता है?",
+      "reference_points": "Explains that regression trees use variance reduction (instead of entropy/information gain) to pick splits."
+    },
+    {
+      "id": "v23",
+      "expected_video": "23",
+      "expected_window": [480, 680],
+      "en": "What is the difference between training data, validation data, and test data?",
+      "hinglish": "Training data, validation data aur test data me kya difference hai?",
+      "hi": "ट्रेनिंग डेटा, वैलिडेशन डेटा और टेस्ट डेटा में क्या अंतर है?",
+      "reference_points": "Explains splitting data so validation data comes from training data (via cross validation) for tuning while keeping test data separate."
+    },
+    {
+      "id": "v24",
+      "expected_video": "24",
+      "expected_window": [350, 550],
+      "en": "How do you run cross-validation in Python using GridSearchCV?",
+      "hinglish": "Python me GridSearchCV use karke cross-validation kaise run karein?",
+      "hi": "पायथन में ग्रिडसर्चसीवी का उपयोग करके क्रॉस-वैलिडेशन कैसे चलाएं?",
+      "reference_points": "Demonstrates splitting training data into validation folds inside GridSearchCV to evaluate parameter combinations."
+    },
+    {
+      "id": "v25",
+      "expected_video": "25",
+      "expected_window": [520, 900],
+      "en": "What are K-fold and stratified K-fold cross-validation for imbalanced datasets?",
+      "hinglish": "Imbalanced datasets ke liye K-fold aur stratified K-fold cross-validation kya hain?",
+      "hi": "असंतुलित डेटासेट के लिए के-फोल्ड और स्ट्रेटिफाइड के-फोल्ड क्रॉस-वैलिडेशन क्या हैं?",
+      "reference_points": "Explains holdout, K-fold, stratified K-fold, and time-series CV, noting plain K-fold struggles on imbalanced datasets so stratified K-fold is needed."
+    },
+    {
+      "id": "v26",
+      "expected_video": "26",
+      "expected_window": [60, 580],
+      "en": "What is bagging vs boosting in ensemble techniques?",
+      "hinglish": "Ensemble techniques me bagging aur boosting me kya antar hai?",
+      "hi": "एन्सेम्बल तकनीकों में बैगिंग और बूस्टिंग में क्या अंतर है?",
+      "reference_points": "Explains bagging trains models on sampled data and combines/averages their outputs (parallel) vs boosting sequentially correcting errors."
+    },
+    {
+      "id": "v27",
+      "expected_video": "27",
+      "expected_window": [360, 720],
+      "en": "How does Random Forest work for classification and regression?",
+      "hinglish": "Random Forest classification aur regression ke liye kaise kaam karta hai?",
+      "hi": "रैंडम फॉरेस्ट क्लासिफिकेशन और रिग्रेशन के लिए कैसे काम करता है?",
+      "reference_points": "Explains combining multiple decision trees trained with row/feature sampling (bootstrapping) and aggregating predictions."
+    },
+    {
+      "id": "v28",
+      "expected_video": "28",
+      "expected_window": [240, 420],
+      "en": "What is Out-Of-Bag (OOB) evaluation and why is roughly one-third of data left out?",
+      "hinglish": "Out-Of-Bag (OOB) evaluation kya hai aur lagbhag 1/3 data bahar kyun reh jata hai?",
+      "hi": "आउट-ऑफ-बैग (OOB) मूल्यांकन क्या है और लगभग एक-तिहाई डेटा बाहर क्यों रह जाता है?",
+      "reference_points": "Explains roughly 2/3 of rows enter bootstrap training and the remaining ~1/3 unseen rows form the out-of-bag set for validation error."
+    },
+    {
+      "id": "v29",
+      "expected_video": "29",
+      "expected_window": [150, 340],
+      "en": "How do you generate an automated EDA report using Pandas Profiling ProfileReport?",
+      "hinglish": "Pandas Profiling ProfileReport use karke automated EDA report kaise banayein?",
+      "hi": "पांडास प्रोफाइलिंग प्रोफाइलर रिपोर्ट का उपयोग करके ऑटोमेटेड EDA रिपोर्ट कैसे बनाएं?",
+      "reference_points": "Shows importing ProfileReport from pandas_profiling and applying it to a DataFrame (e.g., tips dataset)."
+    },
+    {
+      "id": "v30",
+      "expected_video": "30",
+      "expected_window": [0, 320],
+      "en": "How do you perform automated EDA using the AutoViz library?",
+      "hinglish": "AutoViz library se automated EDA kaise karte hain?",
+      "hi": "ऑटोविज़ लाइब्रेरी का उपयोग करके ऑटोमेटेड EDA कैसे करें?",
+      "reference_points": "Shows installing/running AutoViz on a CSV file (tips.csv) to automatically generate visual diagrams."
+    },
+    {
+      "id": "v31",
+      "expected_video": "31",
+      "expected_window": [30, 260],
+      "en": "How does SweetViz generate automated HTML EDA reports showing missing values?",
+      "hinglish": "SweetViz missing values dikhane wali automated HTML EDA report kaise banata hai?",
+      "hi": "स्वीटविज़ मिसिंग वैल्यू दिखाने वाली ऑटोमेटेड HTML EDA रिपोर्ट कैसे बनाता है?",
+      "reference_points": "Explains installing SweetViz and generating an HTML EDA report highlighting categorical/numerical features and missing value percentages."
+    },
+    {
+      "id": "v32",
+      "expected_video": "32",
+      "expected_window": [60, 400],
+      "en": "How do you explore datasets and missing value heatmaps interactively in the browser with Dtale?",
+      "hinglish": "Dtale se browser me datasets aur missing value heatmaps interactively kaise explore karein?",
+      "hi": "डीटेल से ब्राउज़र में डेटासेट और मिसिंग वैल्यू हीटमैप इंटरैक्टिव रूप से कैसे देखें?",
+      "reference_points": "Demonstrates launching Dtale in a web browser to inspect rows/columns, charts, and missing analysis heatmaps/bar charts."
+    },
+    {
+      "id": "v33",
+      "expected_video": "33",
+      "expected_window": [60, 720],
+      "en": "What is the difference between R-squared and Adjusted R-squared?",
+      "hinglish": "R-squared aur Adjusted R-squared me kya farak hai?",
+      "hi": "आर-स्क्वायर्ड और एडजस्टेड आर-स्क्वायर्ड में क्या अंतर है?",
+      "reference_points": "Defines R-squared from sum of squared residuals vs total, and explains Adjusted R-squared penalizing the number of independent features."
+    },
+    {
+      "id": "v34",
+      "expected_video": "34",
+      "expected_window": [260, 440],
+      "en": "How does boosting combine weak learners into a strong learner?",
+      "hinglish": "Boosting weak learners ko combine karke strong learner kaise banata hai?",
+      "hi": "बूस्टिंग वीक लर्नर्स को मिलाकर स्ट्रांग लर्नर कैसे बनाता है?",
+      "reference_points": "Explains sequentially training weak learners focusing on previous wrong predictions and combining them into a strong learner."
+    },
+    {
+      "id": "v35",
+      "expected_video": "35",
+      "expected_window": [540, 1120],
+      "en": "How does AdaBoost use decision tree stumps and update sample weights?",
+      "hinglish": "AdaBoost decision tree stumps kaise use karta hai aur sample weights kaise update karta hai?",
+      "hi": "एडाबूस्ट डिसीजन ट्री स्टंप्स का उपयोग कैसे करता है और सैंपल वेट्स कैसे अपडेट करता है?",
+      "reference_points": "Explains training shallow decision tree stumps, identifying misclassified records, and adjusting sample weights sequentially."
+    },
+    {
+      "id": "v36",
+      "expected_video": "36",
+      "expected_window": [120, 600],
+      "en": "How does Gradient Boosting start with a base average model and handle overfitting?",
+      "hinglish": "Gradient Boosting average base model se kaise start karta hai aur overfitting kaise handle karta hai?",
+      "hi": "ग्रेडिएंट बूस्टिंग बेस एवरेज मॉडल से कैसे शुरू होता है और ओवरफिटिंग को कैसे संभालता है?",
+      "reference_points": "Walks through creating a constant average base model (e.g., 75k salary example), fitting residuals sequentially, and avoiding overfitting."
+    },
+    {
+      "id": "v37",
+      "expected_video": "37",
+      "expected_window": [1150, 3000],
+      "en": "How do the elbow method in K-Means and dendrograms in hierarchical clustering work?",
+      "hinglish": "K-Means me elbow method aur hierarchical clustering me dendrogram kaise kaam karte hain?",
+      "hi": "के-मीन्स में एल्बो मेथड और हायरार्किकल क्लस्टरिंग में डेंड्रोग्राम कैसे काम करते हैं?",
+      "reference_points": "Explains plotting summed distance vs K (elbow method) for K-Means and choosing a threshold on a dendrogram for hierarchical clustering."
+    },
+    {
+      "id": "v38",
+      "expected_video": "38",
+      "expected_window": [240, 1080],
+      "en": "How does Isolation Forest detect anomalies and what does the contamination parameter do?",
+      "hinglish": "Isolation Forest anomalies kaise detect karta hai aur contamination parameter kya karta hai?",
+      "hi": "आइसोलेशन फॉरेस्ट एनोमलीज कैसे पहचानता है और कंटेमिनेशन पैरामीटर क्या करता है?",
+      "reference_points": "Explains recursively splitting random features to build isolation trees isolating outliers, and contamination specifying the proportion of outliers."
+    }
+  ],
+  "unanswerable": [
+    {
+      "id": "u01",
+      "type": "uncovered_ml",
+      "question": "How does the self-attention mechanism work inside a Transformer architecture?",
+      "expected_prefix": "This topic isn't covered in this course."
+    },
+    {
+      "id": "u02",
+      "type": "uncovered_ml",
+      "question": "Explain how convolutional neural networks use pooling layers for image classification.",
+      "expected_prefix": "This topic isn't covered in this course."
+    },
+    {
+      "id": "u03",
+      "type": "uncovered_ml",
+      "question": "How do forget gates work in an LSTM recurrent neural network?",
+      "expected_prefix": "This topic isn't covered in this course."
+    },
+    {
+      "id": "u04",
+      "type": "uncovered_ml",
+      "question": "How do diffusion models generate images by reversing Gaussian noise?",
+      "expected_prefix": "This topic isn't covered in this course."
+    },
+    {
+      "id": "u05",
+      "type": "uncovered_ml",
+      "question": "What is message passing in a graph neural network?",
+      "expected_prefix": "This topic isn't covered in this course."
+    },
+    {
+      "id": "u06",
+      "type": "uncovered_ml",
+      "question": "How does federated learning preserve user privacy during distributed training?",
+      "expected_prefix": "This topic isn't covered in this course."
+    },
+    {
+      "id": "u07",
+      "type": "uncovered_ml",
+      "question": "Explain the bottleneck layer of a variational autoencoder.",
+      "expected_prefix": "This topic isn't covered in this course."
+    },
+    {
+      "id": "u08",
+      "type": "uncovered_ml",
+      "question": "What is the difference between masked language modeling in BERT and causal modeling in GPT?",
+      "expected_prefix": "This topic isn't covered in this course."
+    },
+    {
+      "id": "u09",
+      "type": "uncovered_ml",
+      "question": "How does LightGBM leaf-wise tree growth differ from level-wise growth?",
+      "expected_prefix": "This topic isn't covered in this course."
+    },
+    {
+      "id": "u10",
+      "type": "uncovered_ml",
+      "question": "How does LIME build local surrogate models to explain black-box predictions?",
+      "expected_prefix": "This topic isn't covered in this course."
+    },
+    {
+      "id": "u11",
+      "type": "off_topic",
+      "question": "What is the best recipe for butter chicken at home?",
+      "expected_prefix": "I can only answer questions about this ML course."
+    },
+    {
+      "id": "u12",
+      "type": "off_topic",
+      "question": "Who won the 2023 Cricket World Cup final?",
+      "expected_prefix": "I can only answer questions about this ML course."
+    },
+    {
+      "id": "u13",
+      "type": "off_topic",
+      "question": "What will the weather be like in Mumbai tomorrow?",
+      "expected_prefix": "I can only answer questions about this ML course."
+    },
+    {
+      "id": "u14",
+      "type": "off_topic",
+      "question": "Which stocks should I buy for long term wealth in 2027?",
+      "expected_prefix": "I can only answer questions about this ML course."
+    },
+    {
+      "id": "u15",
+      "type": "off_topic",
+      "question": "Write a Django REST serializer for a blog post model.",
+      "expected_prefix": "I can only answer questions about this ML course."
+    },
+    {
+      "id": "u16",
+      "type": "off_topic",
+      "question": "Explain the causes of the French Revolution in 1789.",
+      "expected_prefix": "I can only answer questions about this ML course."
+    }
+  ]
+}

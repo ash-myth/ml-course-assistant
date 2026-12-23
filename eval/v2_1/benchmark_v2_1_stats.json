@@ -1,0 +1,37 @@
+{
+  "version": "2.1.0",
+  "v2_total": 1131,
+  "v2_1_total": 1035,
+  "dropped_human_invalid_incl_parallel": 93,
+  "dropped_polysemous_rule_incl_parallel": 3,
+  "avg_all_relevant_lectures_factual_conceptual": 3.5,
+  "by_lang": {
+    "en": 345,
+    "hinglish": 345,
+    "hi": 345
+  },
+  "by_type": {
+    "factual": 531,
+    "conceptual": 264,
+    "numerical": 114,
+    "multi_hop": 42,
+    "ambiguous": 33,
+    "unanswerable_uncovered": 27,
+    "unanswerable_off_topic": 24
+  },
+  "by_split": {
+    "test_unseen_instructor": 501,
+    "train": 300,
+    "test_in_domain": 129,
+    "val": 105
+  },
+  "by_timing_type": {
+    "whisper_exact": 465,
+    "youtube_exact": 333,
+    "mit_ocw_estimated": 186,
+    "none": 51
+  },
+  "drop_reasons": {
+    "Thermodynamics intro / scattering / vacancy energy collision": 3
+  }
+}

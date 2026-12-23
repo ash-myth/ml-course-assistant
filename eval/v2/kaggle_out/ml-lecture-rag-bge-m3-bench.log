@@ -1,0 +1,40 @@
+[{"stream_name":"stdout","time":51.371890634,"data":"Device: cuda Tesla T4\n"}
+,{"stream_name":"stdout","time":51.570216227,"data":"Dataset path: /kaggle/input/datasets/ashmitchatterjee/ml-lecture-rag-private-corpus-v2\n"}
+,{"stream_name":"stdout","time":53.207091496,"data":"Chunks: 7646 | Test queries per lang: {'en': 227, 'hinglish': 227, 'hi': 227}\n"}
+,{"stream_name":"stdout","time":53.207126411,"data":"\n"}
+,{"stream_name":"stdout","time":53.207131692,"data":"=== Dense: bge-m3 (BAAI/bge-m3) ===\n"}
+,{"stream_name":"stderr","time":53.49360398,"data":"Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.\n"}
+,{"stream_name":"stderr","time":70.036817612,"data":"\rLoading weights:   0%|          | 0/391 [00:00\u003c?, ?it/s]\rLoading weights:   1%|▏         | 5/391 [00:00\u003c00:32, 12.03it/s]\rLoading weights: 100%|██████████| 391/391 [00:00\u003c00:00, 883.81it/s]\n"}
+,{"stream_name":"stdout","time":110.678485434,"data":"  bge-m3 [en      ] | H@3= 50.7% H@10= 69.6% MRR=0.421 NDCG=0.475 | ID= 68.6% Unseen= 47.4%\n"}
+,{"stream_name":"stdout","time":111.142805912,"data":"  bge-m3 [hinglish] | H@3= 40.5% H@10= 64.8% MRR=0.346 NDCG=0.407 | ID= 60.0% Unseen= 37.0%\n"}
+,{"stream_name":"stdout","time":111.58877775,"data":"  bge-m3 [hi      ] | H@3= 39.2% H@10= 58.6% MRR=0.310 NDCG=0.368 | ID= 54.3% Unseen= 36.5%\n"}
+,{"stream_name":"stdout","time":111.59893539,"data":"\n"}
+,{"stream_name":"stdout","time":111.598968654,"data":"=== Dense: multilingual-e5-large (intfloat/multilingual-e5-large) ===\n"}
+,{"stream_name":"stderr","time":127.331395361,"data":"\rLoading weights:   0%|          | 0/391 [00:00\u003c?, ?it/s]\rLoading weights:   1%|▏         | 5/391 [00:00\u003c00:31, 12.13it/s]\rLoading weights: 100%|██████████| 391/391 [00:00\u003c00:00, 912.60it/s]\n"}
+,{"stream_name":"stdout","time":156.605962817,"data":"  multilingual-e5-large [en      ] | H@3= 47.1% H@10= 69.6% MRR=0.407 NDCG=0.466 | ID= 60.0% Unseen= 44.8%\n"}
+,{"stream_name":"stdout","time":157.131887602,"data":"  multilingual-e5-large [hinglish] | H@3= 42.7% H@10= 61.2% MRR=0.330 NDCG=0.386 | ID= 71.4% Unseen= 37.5%\n"}
+,{"stream_name":"stdout","time":157.616950456,"data":"  multilingual-e5-large [hi      ] | H@3= 33.0% H@10= 53.7% MRR=0.266 NDCG=0.321 | ID= 60.0% Unseen= 28.1%\n"}
+,{"stream_name":"stdout","time":157.626065995,"data":"\n"}
+,{"stream_name":"stdout","time":157.626088521,"data":"=== Dense: ft-e5-small-ours (ash-myth/multilingual-e5-small-ml-lecture-rag) ===\n"}
+,{"stream_name":"stderr","time":165.878614427,"data":"\rLoading weights:   0%|          | 0/199 [00:00\u003c?, ?it/s]\rLoading weights:   3%|▎         | 5/199 [00:00\u003c00:05, 36.60it/s]\rLoading weights: 100%|██████████| 199/199 [00:00\u003c00:00, 1370.01it/s]\n"}
+,{"stream_name":"stdout","time":175.460038806,"data":"  ft-e5-small-ours [en      ] | H@3= 52.0% H@10= 71.4% MRR=0.419 NDCG=0.481 | ID= 71.4% Unseen= 48.4%\n"}
+,{"stream_name":"stdout","time":175.799311533,"data":"  ft-e5-small-ours [hinglish] | H@3= 51.1% H@10= 71.8% MRR=0.411 NDCG=0.480 | ID= 77.1% Unseen= 46.4%\n"}
+,{"stream_name":"stdout","time":176.209655286,"data":"  ft-e5-small-ours [hi      ] | H@3= 37.0% H@10= 62.6% MRR=0.314 NDCG=0.377 | ID= 62.9% Unseen= 32.3%\n"}
+,{"stream_name":"stdout","time":176.225061099,"data":"\n"}
+,{"stream_name":"stdout","time":176.225110656,"data":"=== Reranker: BAAI/bge-reranker-v2-m3 ===\n"}
+,{"stream_name":"stderr","time":191.880226727,"data":"\rLoading weights:   0%|          | 0/393 [00:00\u003c?, ?it/s]\rLoading weights:   2%|▏         | 9/393 [00:00\u003c00:19, 19.51it/s]\rLoading weights: 100%|██████████| 393/393 [00:00\u003c00:00, 822.39it/s]\n"}
+,{"stream_name":"stdout","time":215.010987584,"data":"  bge-m3+bge-rr [en      ] | H@3= 51.5% MRR=0.397 NDCG=0.462 | ID= 68.6% Unseen= 48.4%\n"}
+,{"stream_name":"stdout","time":235.683118279,"data":"  bge-m3+bge-rr [hinglish] | H@3= 48.9% MRR=0.381 NDCG=0.438 | ID= 68.6% Unseen= 45.3%\n"}
+,{"stream_name":"stdout","time":255.66484552,"data":"  bge-m3+bge-rr [hi      ] | H@3= 40.5% MRR=0.324 NDCG=0.375 | ID= 51.4% Unseen= 38.5%\n"}
+,{"stream_name":"stdout","time":274.547019793,"data":"  ft-e5-small-ours+bge-rr [en      ] | H@3= 52.0% MRR=0.402 NDCG=0.470 | ID= 62.9% Unseen= 50.0%\n"}
+,{"stream_name":"stdout","time":294.000483152,"data":"  ft-e5-small-ours+bge-rr [hinglish] | H@3= 52.4% MRR=0.417 NDCG=0.479 | ID= 74.3% Unseen= 48.4%\n"}
+,{"stream_name":"stdout","time":313.447361469,"data":"  ft-e5-small-ours+bge-rr [hi      ] | H@3= 44.9% MRR=0.353 NDCG=0.411 | ID= 68.6% Unseen= 40.6%\n"}
+,{"stream_name":"stdout","time":313.447977051,"data":"\n"}
+,{"stream_name":"stdout","time":313.448001788,"data":"Saved /kaggle/working/kaggle_bge_m3_report.json\n"}
+,{"stream_name":"stderr","time":321.528822028,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":321.52885134,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":321.796936312,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":321.796982169,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":322.65081999,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":323.788028826,"data":"[NbConvertApp] Writing 317702 bytes to __results__.html\n"}
+]

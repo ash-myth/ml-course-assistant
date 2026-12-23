@@ -12,6 +12,8 @@ jobs:
         python-version: "3.11"
     - name: Install deps
       run: pip install sentence-transformers faiss-cpu pandas numpy
+    - name: Compile check
+      run: python -m py_compile answer.py app.py retrieve.py rerank.py src/phase5_generation.py
     - name: Run eval
       env:
         LANGCHAIN_TRACING_V2: "false"

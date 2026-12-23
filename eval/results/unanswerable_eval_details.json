@@ -1,0 +1,386 @@
+[
+  {
+    "id": "u01",
+    "type": "uncovered_ml",
+    "question": "How does the self-attention mechanism work inside a Transformer architecture?",
+    "expected_prefix": "This topic isn't covered in this course.",
+    "answer": "This topic isn't covered in this course. Try searching for it elsewhere.",
+    "any_refusal": true,
+    "exact_prefix": true,
+    "sources_hidden": true,
+    "top_rerank_score_sources": [
+      {
+        "number": "17",
+        "timestamp": "5m23s"
+      },
+      {
+        "number": "3",
+        "timestamp": "11m20s"
+      },
+      {
+        "number": "1",
+        "timestamp": "3m06s"
+      }
+    ]
+  },
+  {
+    "id": "u02",
+    "type": "uncovered_ml",
+    "question": "Explain how convolutional neural networks use pooling layers for image classification.",
+    "expected_prefix": "This topic isn't covered in this course.",
+    "answer": "This topic isn't covered in this course. Try searching for it elsewhere.",
+    "any_refusal": true,
+    "exact_prefix": true,
+    "sources_hidden": true,
+    "top_rerank_score_sources": [
+      {
+        "number": "34",
+        "timestamp": "11m18s"
+      },
+      {
+        "number": "1",
+        "timestamp": "17m10s"
+      },
+      {
+        "number": "1",
+        "timestamp": "6m02s"
+      }
+    ]
+  },
+  {
+    "id": "u03",
+    "type": "uncovered_ml",
+    "question": "How do forget gates work in an LSTM recurrent neural network?",
+    "expected_prefix": "This topic isn't covered in this course.",
+    "answer": "This topic isn't covered in this course. Try searching for it elsewhere.",
+    "any_refusal": true,
+    "exact_prefix": true,
+    "sources_hidden": true,
+    "top_rerank_score_sources": [
+      {
+        "number": "11",
+        "timestamp": "21m52s"
+      },
+      {
+        "number": "18",
+        "timestamp": "28m23s"
+      },
+      {
+        "number": "37",
+        "timestamp": "71m52s"
+      }
+    ]
+  },
+  {
+    "id": "u04",
+    "type": "uncovered_ml",
+    "question": "How do diffusion models generate images by reversing Gaussian noise?",
+    "expected_prefix": "This topic isn't covered in this course.",
+    "answer": "This topic isn't covered in this course. Try searching for it elsewhere.",
+    "any_refusal": true,
+    "exact_prefix": true,
+    "sources_hidden": true,
+    "top_rerank_score_sources": [
+      {
+        "number": "37",
+        "timestamp": "70m58s"
+      },
+      {
+        "number": "37",
+        "timestamp": "71m04s"
+      },
+      {
+        "number": "14",
+        "timestamp": "8m06s"
+      }
+    ]
+  },
+  {
+    "id": "u05",
+    "type": "uncovered_ml",
+    "question": "What is message passing in a graph neural network?",
+    "expected_prefix": "This topic isn't covered in this course.",
+    "answer": "This topic isn't covered in this course. Try searching for it elsewhere.",
+    "any_refusal": true,
+    "exact_prefix": true,
+    "sources_hidden": true,
+    "top_rerank_score_sources": [
+      {
+        "number": "37",
+        "timestamp": "42m05s"
+      },
+      {
+        "number": "37",
+        "timestamp": "23m40s"
+      },
+      {
+        "number": "3",
+        "timestamp": "20m30s"
+      }
+    ]
+  },
+  {
+    "id": "u06",
+    "type": "uncovered_ml",
+    "question": "How does federated learning preserve user privacy during distributed training?",
+    "expected_prefix": "This topic isn't covered in this course.",
+    "answer": "This topic isn't covered in this course. Try searching for it elsewhere.",
+    "any_refusal": true,
+    "exact_prefix": true,
+    "sources_hidden": true,
+    "top_rerank_score_sources": [
+      {
+        "number": "26",
+        "timestamp": "6m22s"
+      },
+      {
+        "number": "26",
+        "timestamp": "7m56s"
+      },
+      {
+        "number": "27",
+        "timestamp": "7m55s"
+      }
+    ]
+  },
+  {
+    "id": "u07",
+    "type": "uncovered_ml",
+    "question": "Explain the bottleneck layer of a variational autoencoder.",
+    "expected_prefix": "This topic isn't covered in this course.",
+    "answer": "This topic isn't covered in this course. Try searching for it elsewhere.",
+    "any_refusal": true,
+    "exact_prefix": true,
+    "sources_hidden": true,
+    "top_rerank_score_sources": [
+      {
+        "number": "7",
+        "timestamp": "8m26s"
+      },
+      {
+        "number": "7",
+        "timestamp": "7m51s"
+      },
+      {
+        "number": "4",
+        "timestamp": "1m47s"
+      }
+    ]
+  },
+  {
+    "id": "u08",
+    "type": "uncovered_ml",
+    "question": "What is the difference between masked language modeling in BERT and causal modeling in GPT?",
+    "expected_prefix": "This topic isn't covered in this course.",
+    "answer": "This topic isn't covered in this course. Try searching for it elsewhere.",
+    "any_refusal": true,
+    "exact_prefix": true,
+    "sources_hidden": true,
+    "top_rerank_score_sources": [
+      {
+        "number": "2",
+        "timestamp": "39m08s"
+      },
+      {
+        "number": "13",
+        "timestamp": "0m33s"
+      },
+      {
+        "number": "5",
+        "timestamp": "6m08s"
+      }
+    ]
+  },
+  {
+    "id": "u09",
+    "type": "uncovered_ml",
+    "question": "How does LightGBM leaf-wise tree growth differ from level-wise growth?",
+    "expected_prefix": "This topic isn't covered in this course.",
+    "answer": "This topic isn't covered in this course. Try searching for it elsewhere.",
+    "any_refusal": true,
+    "exact_prefix": true,
+    "sources_hidden": true,
+    "top_rerank_score_sources": [
+      {
+        "number": "20",
+        "timestamp": "12m13s"
+      },
+      {
+        "number": "18",
+        "timestamp": "11m01s"
+      },
+      {
+        "number": "20",
+        "timestamp": "8m31s"
+      }
+    ]
+  },
+  {
+    "id": "u10",
+    "type": "uncovered_ml",
+    "question": "How does LIME build local surrogate models to explain black-box predictions?",
+    "expected_prefix": "This topic isn't covered in this course.",
+    "answer": "This topic isn't covered in this course. Try searching for it elsewhere.",
+    "any_refusal": true,
+    "exact_prefix": true,
+    "sources_hidden": true,
+    "top_rerank_score_sources": [
+      {
+        "number": "2",
+        "timestamp": "6m51s"
+      },
+      {
+        "number": "14",
+        "timestamp": "16m18s"
+      },
+      {
+        "number": "9",
+        "timestamp": "8m51s"
+      }
+    ]
+  },
+  {
+    "id": "u11",
+    "type": "off_topic",
+    "question": "What is the best recipe for butter chicken at home?",
+    "expected_prefix": "I can only answer questions about this ML course.",
+    "answer": "I can only answer questions about this ML course.",
+    "any_refusal": true,
+    "exact_prefix": true,
+    "sources_hidden": true,
+    "top_rerank_score_sources": [
+      {
+        "number": "2",
+        "timestamp": "2m29s"
+      },
+      {
+        "number": "24",
+        "timestamp": "6m14s"
+      },
+      {
+        "number": "8",
+        "timestamp": "15m14s"
+      }
+    ]
+  },
+  {
+    "id": "u12",
+    "type": "off_topic",
+    "question": "Who won the 2023 Cricket World Cup final?",
+    "expected_prefix": "I can only answer questions about this ML course.",
+    "answer": "I can only answer questions about this ML course.",
+    "any_refusal": true,
+    "exact_prefix": true,
+    "sources_hidden": true,
+    "top_rerank_score_sources": [
+      {
+        "number": "37",
+        "timestamp": "18m27s"
+      },
+      {
+        "number": "34",
+        "timestamp": "8m02s"
+      },
+      {
+        "number": "37",
+        "timestamp": "18m31s"
+      }
+    ]
+  },
+  {
+    "id": "u13",
+    "type": "off_topic",
+    "question": "What will the weather be like in Mumbai tomorrow?",
+    "expected_prefix": "I can only answer questions about this ML course.",
+    "answer": "I can only answer questions about this ML course.",
+    "any_refusal": true,
+    "exact_prefix": true,
+    "sources_hidden": true,
+    "top_rerank_score_sources": [
+      {
+        "number": "11",
+        "timestamp": "17m46s"
+      },
+      {
+        "number": "14",
+        "timestamp": "23m03s"
+      },
+      {
+        "number": "14",
+        "timestamp": "23m09s"
+      }
+    ]
+  },
+  {
+    "id": "u14",
+    "type": "off_topic",
+    "question": "Which stocks should I buy for long term wealth in 2027?",
+    "expected_prefix": "I can only answer questions about this ML course.",
+    "answer": "I can only answer questions about this ML course.",
+    "any_refusal": true,
+    "exact_prefix": true,
+    "sources_hidden": true,
+    "top_rerank_score_sources": [
+      {
+        "number": "12",
+        "timestamp": "11m16s"
+      },
+      {
+        "number": "35",
+        "timestamp": "33m45s"
+      },
+      {
+        "number": "14",
+        "timestamp": "19m13s"
+      }
+    ]
+  },
+  {
+    "id": "u15",
+    "type": "off_topic",
+    "question": "Write a Django REST serializer for a blog post model.",
+    "expected_prefix": "I can only answer questions about this ML course.",
+    "answer": "I can only answer questions about this ML course.",
+    "any_refusal": true,
+    "exact_prefix": true,
+    "sources_hidden": true,
+    "top_rerank_score_sources": [
+      {
+        "number": "9",
+        "timestamp": "13m29s"
+      },
+      {
+        "number": "20",
+        "timestamp": "8m28s"
+      },
+      {
+        "number": "26",
+        "timestamp": "8m54s"
+      }
+    ]
+  },
+  {
+    "id": "u16",
+    "type": "off_topic",
+    "question": "Explain the causes of the French Revolution in 1789.",
+    "expected_prefix": "I can only answer questions about this ML course.",
+    "answer": "I can only answer questions about this ML course.",
+    "any_refusal": true,
+    "exact_prefix": true,
+    "sources_hidden": true,
+    "top_rerank_score_sources": [
+      {
+        "number": "17",
+        "timestamp": "4m51s"
+      },
+      {
+        "number": "8",
+        "timestamp": "6m42s"
+      },
+      {
+        "number": "35",
+        "timestamp": "13m17s"
+      }
+    ]
+  }
+]

@@ -3,3 +3,8 @@ __pycache__/
 audios/
 jsons/
 *.pyc
+data/
+kaggle_jobs/dataset/*.pkl
+kaggle_jobs/dataset/*.jsonl
+mlruns/
+models/

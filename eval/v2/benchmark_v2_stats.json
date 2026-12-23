@@ -1,0 +1,30 @@
+{
+  "total_queries": 1131,
+  "total_lectures": 107,
+  "by_lang": {
+    "en": 377,
+    "hinglish": 377,
+    "hi": 377
+  },
+  "by_type": {
+    "factual": 582,
+    "conceptual": 300,
+    "numerical": 120,
+    "multi_hop": 45,
+    "ambiguous": 33,
+    "unanswerable_uncovered": 27,
+    "unanswerable_off_topic": 24
+  },
+  "by_split": {
+    "test_unseen_instructor": 576,
+    "train": 318,
+    "test_in_domain": 132,
+    "val": 105
+  },
+  "by_validation_status": {
+    "auto_anchored_pending_human_review": 1080,
+    "zero_hit_verified": 27,
+    "manual_off_topic": 24
+  },
+  "verified_zero_hit_uncovered_topics": 9
+}

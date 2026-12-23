@@ -1,0 +1,61 @@
+{
+  "model": "D:\\rag-project\\models\\multilingual-e5-small-ft",
+  "sizes_mb": {
+    "pytorch": 470.6,
+    "onnx_fp32": 470.2,
+    "onnx_int8": 118.1
+  },
+  "pytorch_cpu_fp32": {
+    "single_query": {
+      "mean_ms": 29.73,
+      "p50_ms": 29.89,
+      "p95_ms": 32.05
+    },
+    "throughput_qps": {
+      "bs1_qps": 33.5,
+      "bs8_qps": 113.9,
+      "bs32_qps": 209.6
+    },
+    "est_usd_per_1m_queries_cpu_ref": 0.0663
+  },
+  "onnx_cpu_fp32": {
+    "single_query": {
+      "mean_ms": 9.32,
+      "p50_ms": 9.29,
+      "p95_ms": 14.24
+    },
+    "throughput_qps": {
+      "bs1_qps": 135.6,
+      "bs8_qps": 185.6,
+      "bs32_qps": 259.9
+    },
+    "mean_cos_vs_pt_fp32": 1.0,
+    "est_usd_per_1m_queries_cpu_ref": 0.0534
+  },
+  "onnx_cpu_int8": {
+    "single_query": {
+      "mean_ms": 5.05,
+      "p50_ms": 5.13,
+      "p95_ms": 6.35
+    },
+    "throughput_qps": {
+      "bs1_qps": 186.6,
+      "bs8_qps": 304.1,
+      "bs32_qps": 487.9
+    },
+    "mean_cos_vs_pt_fp32": 0.98544,
+    "est_usd_per_1m_queries_cpu_ref": 0.0285
+  },
+  "pytorch_cuda_fp16": {
+    "single_query": {
+      "mean_ms": 15.07,
+      "p50_ms": 12.89,
+      "p95_ms": 28.12
+    },
+    "throughput_qps": {
+      "bs1_qps": 79.0,
+      "bs8_qps": 710.3,
+      "bs32_qps": 2702.2
+    }
+  }
+}

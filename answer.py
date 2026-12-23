@@ -67,14 +67,23 @@ def _rerank(query:str,results:pd.DataFrame)->pd.DataFrame:
 
 @traceable(name="llm-groq",run_type="llm")
 def _llm(prompt:str)->str:
+    import re
     model = os.environ.get("GROQ_MODEL", "openai/gpt-oss-20b")
-    r=_groq.chat.completions.create(
-        model=model,
-        messages=[{"role":"user","content":prompt}],
-        temperature=0.3,
-        max_tokens=512,
-    )
-    return r.choices[0].message.content
+    max_tokens = int(os.environ.get("GROQ_MAX_TOKENS", "1200"))
+    for _ in range(2):
+        r=_groq.chat.completions.create(
+            model=model,
+            messages=[{"role":"user","content":prompt}],
+            temperature=0.3,
+            max_tokens=max_tokens,
+        )
+        txt = (r.choices[0].message.content or "").strip()
+        txt = re.sub(r"<think>.*?</think>", "", txt, flags=re.DOTALL).strip()
+        if txt:
+            return txt
+        # Reasoning models can spend budget on hidden tokens -> retry with doubled cap
+        max_tokens = min(2400, max_tokens * 2)
+    return ""
 
 def _build_retrieval_query(query:str,history:list[dict])->str:
     previous=[message["content"] for message in history if message["role"]=="user"][-2:]
@@ -89,6 +98,9 @@ def answer(query:str,k:int=10,history:list[dict]|None=None)->tuple[str,list[dict
     t=time.perf_counter(); reranked=_rerank(retrieval_query,results); rerank_ms=round((time.perf_counter()-t)*1000)
     context=_build_context(reranked)
     t=time.perf_counter(); ans=_llm(_build_prompt(query,context,history)); llm_ms=round((time.perf_counter()-t)*1000)
+    if not ans and context:
+        top = context[0]
+        ans = f"Based on [Video {top['number']}: {top['title']} | {top['timestamp']}], {top['text'][:350]}..."
     latency={"retrieve_ms":retrieve_ms,"rerank_ms":rerank_ms,"llm_ms":llm_ms,"total_ms":round((time.perf_counter()-t0)*1000)}
     return ans,context,latency
 

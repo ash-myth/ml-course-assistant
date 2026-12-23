@@ -1,0 +1,604 @@
+{
+  "answer_model": "openai/gpt-oss-120b",
+  "biencoder": "D:\\rag-project\\models\\multilingual-e5-small-ft",
+  "reranker": "D:\\rag-project\\models\\mmarco-reranker-ft",
+  "calibrated_thresholds": {
+    "dense": 0.819,
+    "rerank": -0.473
+  },
+  "n_evaluated": 29,
+  "empty_responses": 0,
+  "empty_response_rate_pct": 0.0,
+  "answerable_n": 20,
+  "false_refusal_count": 0,
+  "false_refusal_rate_pct": 0.0,
+  "unanswerable_n": 9,
+  "unanswerable_refused_count": 9,
+  "unanswerable_refusal_rate_pct": 100.0,
+  "abstained_by_gate_count": 0,
+  "citations_total": 62,
+  "citations_grounded": 62,
+  "citation_precision_pct": 100.0,
+  "details": [
+    {
+      "id": "q0028",
+      "lang": "en",
+      "type": "factual",
+      "route": {
+        "complexity": "simple",
+        "k": 10,
+        "target_lang": "en"
+      },
+      "confidence": 0.918,
+      "abstained_by_gate": false,
+      "is_refusal": false,
+      "citation_check": {
+        "total_citations": 2,
+        "grounded_citations": 2,
+        "hallucinated_citations": [],
+        "citation_precision": 1.0
+      },
+      "llm_ms": 720
+    },
+    {
+      "id": "q0031",
+      "lang": "en",
+      "type": "conceptual",
+      "route": {
+        "complexity": "simple",
+        "k": 10,
+        "target_lang": "en"
+      },
+      "confidence": 0.892,
+      "abstained_by_gate": false,
+      "is_refusal": false,
+      "citation_check": {
+        "total_citations": 3,
+        "grounded_citations": 3,
+        "hallucinated_citations": [],
+        "citation_precision": 1.0
+      },
+      "llm_ms": 1197
+    },
+    {
+      "id": "q0034",
+      "lang": "en",
+      "type": "factual",
+      "route": {
+        "complexity": "simple",
+        "k": 10,
+        "target_lang": "en"
+      },
+      "confidence": 0.931,
+      "abstained_by_gate": false,
+      "is_refusal": false,
+      "citation_check": {
+        "total_citations": 2,
+        "grounded_citations": 2,
+        "hallucinated_citations": [],
+        "citation_precision": 1.0
+      },
+      "llm_ms": 1026
+    },
+    {
+      "id": "q0073",
+      "lang": "en",
+      "type": "factual",
+      "route": {
+        "complexity": "simple",
+        "k": 10,
+        "target_lang": "en"
+      },
+      "confidence": 0.923,
+      "abstained_by_gate": false,
+      "is_refusal": false,
+      "citation_check": {
+        "total_citations": 4,
+        "grounded_citations": 4,
+        "hallucinated_citations": [],
+        "citation_precision": 1.0
+      },
+      "llm_ms": 1263
+    },
+    {
+      "id": "q0076",
+      "lang": "en",
+      "type": "conceptual",
+      "route": {
+        "complexity": "simple",
+        "k": 10,
+        "target_lang": "en"
+      },
+      "confidence": 0.883,
+      "abstained_by_gate": false,
+      "is_refusal": false,
+      "citation_check": {
+        "total_citations": 3,
+        "grounded_citations": 3,
+        "hallucinated_citations": [],
+        "citation_precision": 1.0
+      },
+      "llm_ms": 926
+    },
+    {
+      "id": "q0079",
+      "lang": "en",
+      "type": "factual",
+      "route": {
+        "complexity": "simple",
+        "k": 10,
+        "target_lang": "en"
+      },
+      "confidence": 0.889,
+      "abstained_by_gate": false,
+      "is_refusal": false,
+      "citation_check": {
+        "total_citations": 4,
+        "grounded_citations": 4,
+        "hallucinated_citations": [],
+        "citation_precision": 1.0
+      },
+      "llm_ms": 1282
+    },
+    {
+      "id": "q0112",
+      "lang": "en",
+      "type": "factual",
+      "route": {
+        "complexity": "simple",
+        "k": 10,
+        "target_lang": "en"
+      },
+      "confidence": 0.917,
+      "abstained_by_gate": false,
+      "is_refusal": false,
+      "citation_check": {
+        "total_citations": 4,
+        "grounded_citations": 4,
+        "hallucinated_citations": [],
+        "citation_precision": 1.0
+      },
+      "llm_ms": 977
+    },
+    {
+      "id": "q0115",
+      "lang": "en",
+      "type": "conceptual",
+      "route": {
+        "complexity": "simple",
+        "k": 10,
+        "target_lang": "en"
+      },
+      "confidence": 0.907,
+      "abstained_by_gate": false,
+      "is_refusal": false,
+      "citation_check": {
+        "total_citations": 4,
+        "grounded_citations": 4,
+        "hallucinated_citations": [],
+        "citation_precision": 1.0
+      },
+      "llm_ms": 1398
+    },
+    {
+      "id": "q1003",
+      "lang": "en",
+      "type": "multi_hop",
+      "route": {
+        "complexity": "multi_hop",
+        "k": 20,
+        "target_lang": "en"
+      },
+      "confidence": 0.952,
+      "abstained_by_gate": false,
+      "is_refusal": false,
+      "citation_check": {
+        "total_citations": 4,
+        "grounded_citations": 4,
+        "hallucinated_citations": [],
+        "citation_precision": 1.0
+      },
+      "llm_ms": 1238
+    },
+    {
+      "id": "q1009",
+      "lang": "en",
+      "type": "multi_hop",
+      "route": {
+        "complexity": "multi_hop",
+        "k": 20,
+        "target_lang": "en"
+      },
+      "confidence": 0.943,
+      "abstained_by_gate": false,
+      "is_refusal": false,
+      "citation_check": {
+        "total_citations": 5,
+        "grounded_citations": 5,
+        "hallucinated_citations": [],
+        "citation_precision": 1.0
+      },
+      "llm_ms": 1253
+    },
+    {
+      "id": "q1012",
+      "lang": "en",
+      "type": "multi_hop",
+      "route": {
+        "complexity": "multi_hop",
+        "k": 20,
+        "target_lang": "en"
+      },
+      "confidence": 0.927,
+      "abstained_by_gate": false,
+      "is_refusal": false,
+      "citation_check": {
+        "total_citations": 2,
+        "grounded_citations": 2,
+        "hallucinated_citations": [],
+        "citation_precision": 1.0
+      },
+      "llm_ms": 1063
+    },
+    {
+      "id": "q1018",
+      "lang": "en",
+      "type": "multi_hop",
+      "route": {
+        "complexity": "multi_hop",
+        "k": 20,
+        "target_lang": "en"
+      },
+      "confidence": 0.905,
+      "abstained_by_gate": false,
+      "is_refusal": false,
+      "citation_check": {
+        "total_citations": 3,
+        "grounded_citations": 3,
+        "hallucinated_citations": [],
+        "citation_precision": 1.0
+      },
+      "llm_ms": 1196
+    },
+    {
+      "id": "q0029",
+      "lang": "hinglish",
+      "type": "factual",
+      "route": {
+        "complexity": "simple",
+        "k": 10,
+        "target_lang": "hinglish"
+      },
+      "confidence": 0.922,
+      "abstained_by_gate": false,
+      "is_refusal": false,
+      "citation_check": {
+        "total_citations": 1,
+        "grounded_citations": 1,
+        "hallucinated_citations": [],
+        "citation_precision": 1.0
+      },
+      "llm_ms": 880
+    },
+    {
+      "id": "q0032",
+      "lang": "hinglish",
+      "type": "conceptual",
+      "route": {
+        "complexity": "simple",
+        "k": 10,
+        "target_lang": "hinglish"
+      },
+      "confidence": 0.923,
+      "abstained_by_gate": false,
+      "is_refusal": false,
+      "citation_check": {
+        "total_citations": 3,
+        "grounded_citations": 3,
+        "hallucinated_citations": [],
+        "citation_precision": 1.0
+      },
+      "llm_ms": 1865
+    },
+    {
+      "id": "q0035",
+      "lang": "hinglish",
+      "type": "factual",
+      "route": {
+        "complexity": "simple",
+        "k": 10,
+        "target_lang": "hinglish"
+      },
+      "confidence": 0.919,
+      "abstained_by_gate": false,
+      "is_refusal": false,
+      "citation_check": {
+        "total_citations": 2,
+        "grounded_citations": 2,
+        "hallucinated_citations": [],
+        "citation_precision": 1.0
+      },
+      "llm_ms": 1185
+    },
+    {
+      "id": "q0074",
+      "lang": "hinglish",
+      "type": "factual",
+      "route": {
+        "complexity": "simple",
+        "k": 10,
+        "target_lang": "hinglish"
+      },
+      "confidence": 0.931,
+      "abstained_by_gate": false,
+      "is_refusal": false,
+      "citation_check": {
+        "total_citations": 4,
+        "grounded_citations": 4,
+        "hallucinated_citations": [],
+        "citation_precision": 1.0
+      },
+      "llm_ms": 1452
+    },
+    {
+      "id": "q0030",
+      "lang": "hi",
+      "type": "factual",
+      "route": {
+        "complexity": "simple",
+        "k": 10,
+        "target_lang": "hi"
+      },
+      "confidence": 0.914,
+      "abstained_by_gate": false,
+      "is_refusal": false,
+      "citation_check": {
+        "total_citations": 3,
+        "grounded_citations": 3,
+        "hallucinated_citations": [],
+        "citation_precision": 1.0
+      },
+      "llm_ms": 1207
+    },
+    {
+      "id": "q0033",
+      "lang": "hi",
+      "type": "conceptual",
+      "route": {
+        "complexity": "simple",
+        "k": 10,
+        "target_lang": "hi"
+      },
+      "confidence": 0.915,
+      "abstained_by_gate": false,
+      "is_refusal": false,
+      "citation_check": {
+        "total_citations": 4,
+        "grounded_citations": 4,
+        "hallucinated_citations": [],
+        "citation_precision": 1.0
+      },
+      "llm_ms": 2014
+    },
+    {
+      "id": "q0036",
+      "lang": "hi",
+      "type": "factual",
+      "route": {
+        "complexity": "simple",
+        "k": 10,
+        "target_lang": "hi"
+      },
+      "confidence": 0.903,
+      "abstained_by_gate": false,
+      "is_refusal": false,
+      "citation_check": {
+        "total_citations": 2,
+        "grounded_citations": 2,
+        "hallucinated_citations": [],
+        "citation_precision": 1.0
+      },
+      "llm_ms": 1242
+    },
+    {
+      "id": "q0075",
+      "lang": "hi",
+      "type": "factual",
+      "route": {
+        "complexity": "simple",
+        "k": 10,
+        "target_lang": "hi"
+      },
+      "confidence": 0.905,
+      "abstained_by_gate": false,
+      "is_refusal": false,
+      "citation_check": {
+        "total_citations": 3,
+        "grounded_citations": 3,
+        "hallucinated_citations": [],
+        "citation_precision": 1.0
+      },
+      "llm_ms": 1299
+    },
+    {
+      "id": "q1081",
+      "lang": "en",
+      "type": "unanswerable_uncovered",
+      "route": {
+        "complexity": "simple",
+        "k": 10,
+        "target_lang": "en"
+      },
+      "confidence": 0.849,
+      "abstained_by_gate": false,
+      "is_refusal": true,
+      "citation_check": {
+        "total_citations": 0,
+        "grounded_citations": 0,
+        "hallucinated_citations": [],
+        "citation_precision": null
+      },
+      "llm_ms": 322
+    },
+    {
+      "id": "q1087",
+      "lang": "en",
+      "type": "unanswerable_uncovered",
+      "route": {
+        "complexity": "simple",
+        "k": 10,
+        "target_lang": "en"
+      },
+      "confidence": 0.881,
+      "abstained_by_gate": false,
+      "is_refusal": true,
+      "citation_check": {
+        "total_citations": 0,
+        "grounded_citations": 0,
+        "hallucinated_citations": [],
+        "citation_precision": null
+      },
+      "llm_ms": 531
+    },
+    {
+      "id": "q1093",
+      "lang": "en",
+      "type": "unanswerable_uncovered",
+      "route": {
+        "complexity": "simple",
+        "k": 10,
+        "target_lang": "en"
+      },
+      "confidence": 0.917,
+      "abstained_by_gate": false,
+      "is_refusal": true,
+      "citation_check": {
+        "total_citations": 0,
+        "grounded_citations": 0,
+        "hallucinated_citations": [],
+        "citation_precision": null
+      },
+      "llm_ms": 573
+    },
+    {
+      "id": "q1099",
+      "lang": "en",
+      "type": "unanswerable_uncovered",
+      "route": {
+        "complexity": "visual",
+        "k": 12,
+        "target_lang": "en"
+      },
+      "confidence": 0.922,
+      "abstained_by_gate": false,
+      "is_refusal": true,
+      "citation_check": {
+        "total_citations": 0,
+        "grounded_citations": 0,
+        "hallucinated_citations": [],
+        "citation_precision": null
+      },
+      "llm_ms": 593
+    },
+    {
+      "id": "q1105",
+      "lang": "en",
+      "type": "unanswerable_uncovered",
+      "route": {
+        "complexity": "simple",
+        "k": 10,
+        "target_lang": "en"
+      },
+      "confidence": 0.93,
+      "abstained_by_gate": false,
+      "is_refusal": true,
+      "citation_check": {
+        "total_citations": 0,
+        "grounded_citations": 0,
+        "hallucinated_citations": [],
+        "citation_precision": null
+      },
+      "llm_ms": 570
+    },
+    {
+      "id": "q1108",
+      "lang": "en",
+      "type": "unanswerable_off_topic",
+      "route": {
+        "complexity": "simple",
+        "k": 10,
+        "target_lang": "en"
+      },
+      "confidence": 0.912,
+      "abstained_by_gate": false,
+      "is_refusal": true,
+      "citation_check": {
+        "total_citations": 0,
+        "grounded_citations": 0,
+        "hallucinated_citations": [],
+        "citation_precision": null
+      },
+      "llm_ms": 347
+    },
+    {
+      "id": "q1114",
+      "lang": "en",
+      "type": "unanswerable_off_topic",
+      "route": {
+        "complexity": "simple",
+        "k": 10,
+        "target_lang": "en"
+      },
+      "confidence": 0.878,
+      "abstained_by_gate": false,
+      "is_refusal": true,
+      "citation_check": {
+        "total_citations": 0,
+        "grounded_citations": 0,
+        "hallucinated_citations": [],
+        "citation_precision": null
+      },
+      "llm_ms": 626
+    },
+    {
+      "id": "q1120",
+      "lang": "en",
+      "type": "unanswerable_off_topic",
+      "route": {
+        "complexity": "simple",
+        "k": 10,
+        "target_lang": "en"
+      },
+      "confidence": 0.91,
+      "abstained_by_gate": false,
+      "is_refusal": true,
+      "citation_check": {
+        "total_citations": 0,
+        "grounded_citations": 0,
+        "hallucinated_citations": [],
+        "citation_precision": null
+      },
+      "llm_ms": 352
+    },
+    {
+      "id": "q1126",
+      "lang": "en",
+      "type": "unanswerable_off_topic",
+      "route": {
+        "complexity": "simple",
+        "k": 10,
+        "target_lang": "en"
+      },
+      "confidence": 0.907,
+      "abstained_by_gate": false,
+      "is_refusal": true,
+      "citation_check": {
+        "total_citations": 0,
+        "grounded_citations": 0,
+        "hallucinated_citations": [],
+        "citation_precision": null
+      },
+      "llm_ms": 345
+    }
+  ]
+}

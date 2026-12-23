@@ -62,6 +62,14 @@ class Source(BaseModel):
     title:str; number:str; timestamp:str; text:str
 class QueryResponse(BaseModel):
     answer:str; sources:list[Source]; latency:dict
+    confidence:float|None=None
+    route:str|None=None
+    citation_check:dict|None=None
+
+class IngestRequest(BaseModel):
+    youtube_url:str=Field(...,min_length=10,max_length=300)
+    instructor:str=Field(default="Unknown",max_length=80)
+    title:str|None=Field(default=None,max_length=200)
 
 @app.get("/")
 def root(): return {"message":"RAG API is running - POST to /ask"}
@@ -75,12 +83,64 @@ def metrics(): return _metrics()
 @app.post("/ask",response_model=QueryResponse)
 def ask(query:QueryRequest):
     from answer import answer
+    from src.phase5_generation import route_query, verify_citations
     try:
-        ans,sources,latency=answer(query.question,k=query.k,history=[message.model_dump() for message in query.history])
+        route=route_query(query.question)
+        eff_k=max(query.k,route.recommended_k) if route.complexity=="multi_hop" else query.k
+        ans,sources,latency=answer(query.question,k=eff_k,history=[message.model_dump() for message in query.history])
         _record(latency,error=False)
     except Exception as e:
         _record({"retrieve_ms":0,"rerank_ms":0,"llm_ms":0,"total_ms":0},error=True)
         raise HTTPException(status_code=500,detail=str(e))
     refusal_prefixes=("This topic isn't covered in this course.","I can only answer questions about this ML course.")
-    response_sources=[] if ans.strip().startswith(refusal_prefixes) else [Source(**s) for s in sources]
-    return QueryResponse(answer=ans,sources=response_sources,latency=latency)
+    is_ref=ans.strip().startswith(refusal_prefixes)
+    response_sources=[] if is_ref else [Source(**s) for s in sources]
+    cite_check=None if is_ref else verify_citations(ans,sources)
+    return QueryResponse(answer=ans,sources=response_sources,latency=latency,route=route.complexity,citation_check=cite_check)
+
+@app.post("/ingest")
+def ingest_video(req:IngestRequest):
+    """Incrementally ingest a new YouTube lecture (captions -> chunks -> embeddings -> FAISS)."""
+    import re, json, subprocess, tempfile
+    from pathlib import Path
+    import numpy as np, pandas as pd
+    from retrieve import _embed_model, _index, _get_df
+
+    m=re.search(r"(?:v=|youtu\.be/)([A-Za-z0-9_-]{11})",req.youtube_url)
+    if not m:
+        raise HTTPException(status_code=400,detail="Could not parse YouTube video ID from URL.")
+    vid=m.group(1)
+    with tempfile.TemporaryDirectory() as td:
+        subprocess.run(
+            ["yt-dlp","--skip-download","--write-subs","--write-auto-subs",
+             "--sub-langs","en,en-US,en-IN,en-GB","--sub-format","json3",
+             "-o",f"{td}/{vid}.%(ext)s",req.youtube_url],
+            capture_output=True,text=True,timeout=90
+        )
+        files=sorted(Path(td).glob(f"{vid}*.json3"))
+        if not files:
+            raise HTTPException(status_code=422,detail="No English captions found for this video. Run Whisper offline ingestion for uncaptioned videos.")
+        data=json.loads(files[0].read_text(encoding="utf-8",errors="replace"))
+        df=_get_df()
+        new_num=str(max([int(x) for x in df["number"].unique() if str(x).isdigit()]+[38])+1)
+        title=req.title or f"{req.instructor} ({vid})"
+        rows=[]
+        for ev in data.get("events",[]):
+            if "segs" not in ev: continue
+            txt=re.sub(r"\s+"," ","".join(s.get("utf8","") for s in ev["segs"])).strip()
+            if not txt or txt=="[Music]": continue
+            s=float(ev.get("tStartMs",0))/1000.0
+            e=s+max(float(ev.get("dDurationMs",2500))/1000.0,0.5)
+            rows.append({"chunk_id":len(df)+len(rows),"number":new_num,"title":title,"start":s,"end":e,"text":txt})
+        if not rows:
+            raise HTTPException(status_code=422,detail="Caption track was empty.")
+        new_df=pd.DataFrame(rows)
+        embs=_embed_model.encode(new_df["text"].tolist(),normalize_embeddings=True).astype(np.float32)
+        _index.add(embs)
+        # Update cached DataFrame in memory (caller can persist with embed_chunks.py)
+        updated=pd.concat([df,new_df],ignore_index=True)
+        updated.to_pickle("chunks.pkl")
+        import faiss
+        faiss.write_index(_index,"faiss.index")
+        _get_df.cache_clear()
+        return {"status":"ingested","video_id":vid,"assigned_number":new_num,"title":title,"chunks_added":len(rows),"total_chunks":len(updated)}

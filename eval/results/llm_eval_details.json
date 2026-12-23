@@ -1,0 +1,1693 @@
+[
+  {
+    "id": "v01",
+    "question": "What is machine learning and what are its main types?",
+    "expected_video": "1",
+    "expected_window": [
+      580,
+      1140
+    ],
+    "retrieved_sources": [
+      {
+        "number": "2",
+        "timestamp": "2m51s"
+      },
+      {
+        "number": "1",
+        "timestamp": "0m37s"
+      },
+      {
+        "number": "1",
+        "timestamp": "4m52s"
+      }
+    ],
+    "answer": "**Machine Learning (ML)**  \n- ML is a subset of Artificial Intelligence that gives you statistical tools to **analyze data, visualize data, forecast future trends, and make predictions on new data**. *(Video 1, 0 m 37 s)*  \n\n**Main Types of Machine Learning**  \n1. **Supervised Learning** – where the model is trained on labeled data and is used for tasks such as **regression** (predicting continuous values) and **classification** (predicting discrete categories). *(Video 1, 4 m 52 s)*  \n2. **Unsupervised Learning** – where the model works with unlabeled data to discover hidden patterns or structures (e.g., clustering). *(Video 1, 4 m 52 s)*  \n\n(Additional note: In supervised learning, regression problems involve continuous output features, as explained in Video 2, 2 m 51 s.)",
+    "is_empty": false,
+    "is_refusal": false,
+    "citations_emitted": [],
+    "citations_grounded": [],
+    "judge": {
+      "faithfulness": 3,
+      "correctness": 4,
+      "faithfulness_reason": "The answer contains unsupported claims. Specifically, the description of Unsupervised Learning ('works with unlabeled data to discover hidden patterns or structures (e.g., clustering)') is not present in the retrieved context, which only mentions the existence of unsupervised learning. Additionally, the citation for the definition of ML is incorrect (attributing it to 0m37s instead of 4m52s where the definition is actually found).",
+      "correctness_reason": "The answer correctly identifies ML as a subset of AI and lists the two main types (supervised and unsupervised). It covers the key points well, although it misses the specific examples mentioned in the reference key (recommendations, self-driving), which were also not in the context."
+    },
+    "latency": {
+      "retrieve_ms": 35,
+      "rerank_ms": 31,
+      "llm_ms": 744,
+      "total_ms": 825
+    }
+  },
+  {
+    "id": "v02",
+    "question": "How does simple linear regression find the best fit line using theta and cost function?",
+    "expected_video": "2",
+    "expected_window": [
+      420,
+      2100
+    ],
+    "retrieved_sources": [
+      {
+        "number": "6",
+        "timestamp": "4m50s"
+      },
+      {
+        "number": "7",
+        "timestamp": "18m17s"
+      },
+      {
+        "number": "7",
+        "timestamp": "8m50s"
+      }
+    ],
+    "answer": "",
+    "is_empty": true,
+    "is_refusal": false,
+    "citations_emitted": [],
+    "citations_grounded": [],
+    "judge": {
+      "faithfulness": null,
+      "correctness": null,
+      "faithfulness_reason": "empty_or_refusal",
+      "correctness_reason": ""
+    },
+    "latency": {
+      "retrieve_ms": 38,
+      "rerank_ms": 34,
+      "llm_ms": 1142,
+      "total_ms": 1224
+    }
+  },
+  {
+    "id": "v03",
+    "question": "How do you implement linear regression in Python and invert scaling on predictions?",
+    "expected_video": "3",
+    "expected_window": [
+      390,
+      750
+    ],
+    "retrieved_sources": [
+      {
+        "number": "6",
+        "timestamp": "0m06s"
+      },
+      {
+        "number": "3",
+        "timestamp": "7m25s"
+      },
+      {
+        "number": "2",
+        "timestamp": "3m30s"
+      }
+    ],
+    "answer": "To implement a basic linear‑regression model in Python with scikit‑learn, follow the steps shown in **Video 3 (Linear Regression Practical Implementation In Hindi | 7 m 25 s)**:\n\n1. **Import the model**  \n   ```python\n   from sklearn.linear_model import LinearRegression\n   ```\n\n2. **Create the model object** (you can keep the default parameters; `fit_intercept=True` is the default and ensures the intercept is learned)  \n   ```python\n   lr = LinearRegression()\n   ```\n\n3. **Fit the model on your training data** (`X_train` and `y_train` are the feature matrix and target vector you already prepared)  \n   ```python\n   lr.fit(X_train, y_train)\n   ```\n\n4. **Make predictions on new data** (e.g., `X_test`)  \n   ```python\n   y_pred = lr.predict(X",
+    "is_empty": false,
+    "is_refusal": false,
+    "citations_emitted": [],
+    "citations_grounded": [],
+    "judge": {
+      "faithfulness": 2,
+      "correctness": 2,
+      "faithfulness_reason": "The answer contains significant hallucinations. It claims the steps are 'shown in Video 3', but the provided context for Video 3 only discusses importing the model and the `fit_intercept` parameter; it does not contain the code for creating the object, fitting, or predicting. Furthermore, the answer completely omits the scaling and inverse_transform steps which are central to the question and reference key points, relying on outside knowledge for the code structure not present in the context.",
+      "correctness_reason": "The answer fails to address the second part of the question regarding 'invert scaling on predictions' (inverse_transform). It also misses the key point about building a DataFrame and scaling features with StandardScaler. It only partially covers fitting LinearRegression."
+    },
+    "latency": {
+      "retrieve_ms": 41,
+      "rerank_ms": 38,
+      "llm_ms": 1062,
+      "total_ms": 1152
+    }
+  },
+  {
+    "id": "v04",
+    "question": "What is the formula for mean squared error (MSE) and how does gradient descent relate to it?",
+    "expected_video": "4",
+    "expected_window": [
+      60,
+      420
+    ],
+    "retrieved_sources": [
+      {
+        "number": "4",
+        "timestamp": "5m55s"
+      },
+      {
+        "number": "4",
+        "timestamp": "5m48s"
+      },
+      {
+        "number": "22",
+        "timestamp": "7m53s"
+      }
+    ],
+    "answer": "The mean squared error (MSE) is defined as  \n\n\\[\n\\text{MSE}= \\frac{1}{n}\\sum_{i=1}^{n}\\bigl(y_i - \\hat{y}_i\\bigr)^{2}\n\\]\n\nwhere \\(y_i\\) is the actual value and \\(\\hat{y}_i\\) is the predicted value — the error is squared and then averaged over all \\(n\\) data points. (See Video 4, around 5 min 55 s and 5 min 48 s.)\n\nThe course content does not discuss how gradient descent is applied to this cost function, so that part isn’t covered here. If you need details on gradient descent in relation to MSE, you may need to look at other resources.",
+    "is_empty": false,
+    "is_refusal": false,
+    "citations_emitted": [],
+    "citations_grounded": [],
+    "judge": {
+      "faithfulness": 5,
+      "correctness": "The answer correctly provides the MSE formula but fails to explain the relationship with gradient descent, which is a key part of the question and reference key points. It explicitly refuses to answer that part, resulting in a partial score.",
+      "faithfulness_reason": "The MSE formula and definitions are fully supported by the retrieved context. The statement that gradient descent is not discussed in the provided context is also factually accurate based on the text provided."
+    },
+    "latency": {
+      "retrieve_ms": 42,
+      "rerank_ms": 61,
+      "llm_ms": 999,
+      "total_ms": 1113
+    }
+  },
+  {
+    "id": "v05",
+    "question": "How does Lasso regression perform feature selection mathematically?",
+    "expected_video": "5",
+    "expected_window": [
+      480,
+      1060
+    ],
+    "retrieved_sources": [
+      {
+        "number": "7",
+        "timestamp": "18m08s"
+      },
+      {
+        "number": "6",
+        "timestamp": "12m16s"
+      },
+      {
+        "number": "5",
+        "timestamp": "17m19s"
+      }
+    ],
+    "answer": "Lasso regression adds an **L1‑regularization** term to the ordinary least‑squares loss.  \nMathematically, the cost function becomes  \n\n\\[\n\\text{Cost} = \\sum_{i=1}^{n}(y_i - \\hat{y}_i)^2 \\;+\\; \\lambda \\sum_{j=1}^{p} |\\beta_j|\n\\]\n\nwhere \\(\\lambda\\) is the regularization strength and \\(\\beta_j\\) are the model coefficients.  \nBecause the penalty uses the **absolute value** of each coefficient (the L1 norm), the optimization can drive some \\(\\beta_j\\) exactly to zero. When a coefficient becomes zero, the corresponding feature no longer contributes",
+    "is_empty": false,
+    "is_refusal": false,
+    "citations_emitted": [],
+    "citations_grounded": [],
+    "judge": {
+      "faithfulness": 5,
+      "correctness": 5,
+      "faithfulness_reason": "The answer accurately reflects the context which mentions Lasso uses absolute value (L1 norm) for regularization and performs feature selection by neglecting features (driving coefficients to zero). The mathematical formulation is consistent with the described 'summation of absolute value of slope' added to the cost function.",
+      "correctness_reason": "The answer correctly explains the mathematical mechanism (L1 penalty/absolute value) and its effect (driving coefficients to zero for feature selection), covering all reference key points."
+    },
+    "latency": {
+      "retrieve_ms": 32,
+      "rerank_ms": 34,
+      "llm_ms": 1173,
+      "total_ms": 1251
+    }
+  },
+  {
+    "id": "v06",
+    "question": "How do you implement and tune Ridge and Lasso regression in scikit-learn?",
+    "expected_video": "6",
+    "expected_window": [
+      120,
+      840
+    ],
+    "retrieved_sources": [
+      {
+        "number": "6",
+        "timestamp": "14m48s"
+      },
+      {
+        "number": "5",
+        "timestamp": "10m29s"
+      },
+      {
+        "number": "5",
+        "timestamp": "17m13s"
+      }
+    ],
+    "answer": "",
+    "is_empty": true,
+    "is_refusal": false,
+    "citations_emitted": [],
+    "citations_grounded": [],
+    "judge": {
+      "faithfulness": null,
+      "correctness": null,
+      "faithfulness_reason": "empty_or_refusal",
+      "correctness_reason": ""
+    },
+    "latency": {
+      "retrieve_ms": 36,
+      "rerank_ms": 29,
+      "llm_ms": 888,
+      "total_ms": 965
+    }
+  },
+  {
+    "id": "v07",
+    "question": "What is ElasticNet regression and how does it combine Ridge and Lasso?",
+    "expected_video": "7",
+    "expected_window": [
+      0,
+      620
+    ],
+    "retrieved_sources": [
+      {
+        "number": "7",
+        "timestamp": "0m21s"
+      },
+      {
+        "number": "5",
+        "timestamp": "10m29s"
+      },
+      {
+        "number": "5",
+        "timestamp": "17m13s"
+      }
+    ],
+    "answer": "ElasticNet regression is a machine‑learning algorithm that blends the ideas of Ridge (L2) and Lasso (L1) regularization into a single model. In other words, it adds **both** the L2 penalty used in Ridge regression and the L1 penalty used in Lasso regression to the loss function, so you get the shrinkage benefits of Ridge together with the feature‑selection ability of Lasso.  \n\nKrish Naik explains this by saying that ElasticNet is essentially “ridge and lasso combined” — you need to understand simple/multiple linear regression, Ridge, and Lasso first, and then ElasticNet brings the two regularization terms together [Video 7, 0m21s].\n\nFor reference, Ridge adds an L2 regularization term (λ × ‖θ‖²) to prevent over‑fitting, while Lasso adds an L1 term (λ × ‖θ‖₁) that can drive some coefficients to exactly zero, performing feature selection [Video 5, 10m29s & 17m13s]. ElasticNet simply incorporates **both** of these penalties in its cost function.",
+    "is_empty": false,
+    "is_refusal": false,
+    "citations_emitted": [
+      [
+        "7",
+        "0m21s"
+      ],
+      [
+        "5",
+        "10m29s"
+      ]
+    ],
+    "citations_grounded": [
+      [
+        "7",
+        "0m21s"
+      ],
+      [
+        "5",
+        "10m29s"
+      ]
+    ],
+    "judge": {
+      "faithfulness": 5,
+      "correctness": 5,
+      "faithfulness_reason": "The answer accurately reflects the content of the retrieved videos. Video 7 explicitly states ElasticNet combines Ridge and Lasso. Video 5 defines Ridge as L2 regularization for overfitting prevention and Lasso as L1 regularization for feature selection. The mathematical notation used is standard and consistent with the concepts described in the context.",
+      "correctness_reason": "The answer correctly defines ElasticNet as a combination of L1 and L2 regularization, addressing the core question and covering all reference key points regarding the reduction of overfitting and feature selection."
+    },
+    "latency": {
+      "retrieve_ms": 55,
+      "rerank_ms": 88,
+      "llm_ms": 995,
+      "total_ms": 1149
+    }
+  },
+  {
+    "id": "v08",
+    "question": "How does logistic regression use the sigmoid function for classification?",
+    "expected_video": "8",
+    "expected_window": [
+      600,
+      960
+    ],
+    "retrieved_sources": [
+      {
+        "number": "9",
+        "timestamp": "10m39s"
+      },
+      {
+        "number": "8",
+        "timestamp": "9m24s"
+      },
+      {
+        "number": "8",
+        "timestamp": "10m22s"
+      }
+    ],
+    "answer": "Logistic regression first forms a **linear combination** of the input features (the “best‑fit line”), written as  \n\n\\[\nz = \\theta_0 + \\theta_1 x_1 \\;(\\text{or } \\theta^{\\top}x)\n\\]\n\nas described in Video 8 at **9:24**.  \nBecause a plain linear output can take any real value, logistic regression then **applies the sigmoid (logistic) function** to “squash’’ this value into the interval \\([0,1]\\). The sigmoid is defined as  \n\n\\[\ng(z)=\\frac{1}{1+e^{-z}}\n\\]\n\n(see Video 8 at **10:22**).  \n\nThe resulting value \\(h_\\theta(x)=g(z)\\) is interpreted as the **probability that the instance belongs to the positive class**. For classification, a threshold (commonly 0.5) is used: if \\(h_\\theta(x) \\ge 0.5\\) the model predicts class 1, otherwise class 0. This is how logistic regression leverages the sigmoid function to turn a linear score into a probabilistic binary decision.",
+    "is_empty": false,
+    "is_refusal": false,
+    "citations_emitted": [],
+    "citations_grounded": [],
+    "judge": {
+      "faithfulness": 4,
+      "correctness": 5,
+      "faithfulness_reason": "The answer correctly cites the linear combination and sigmoid formula from the context. However, the specific interpretation of the output as a 'probability' and the explicit mention of a '0.5 threshold' are not explicitly stated in the provided retrieved context snippets, which focus on the mathematical derivation and code implementation rather than the probabilistic interpretation or decision rule details.",
+      "correctness_reason": "The answer accurately explains the mechanism of logistic regression, covering the linear output, the sigmoid squashing function, and the resulting binary classification logic, fully addressing the reference key points."
+    },
+    "latency": {
+      "retrieve_ms": 40,
+      "rerank_ms": 45,
+      "llm_ms": 854,
+      "total_ms": 951
+    }
+  },
+  {
+    "id": "v09",
+    "question": "How do you tune penalty and C hyperparameters in logistic regression with GridSearchCV?",
+    "expected_video": "9",
+    "expected_window": [
+      540,
+      720
+    ],
+    "retrieved_sources": [
+      {
+        "number": "9",
+        "timestamp": "0m57s"
+      },
+      {
+        "number": "23",
+        "timestamp": "7m42s"
+      },
+      {
+        "number": "23",
+        "timestamp": "7m39s"
+      }
+    ],
+    "answer": "This topic isn't covered in this course. Try searching for it elsewhere.",
+    "is_empty": false,
+    "is_refusal": true,
+    "citations_emitted": [],
+    "citations_grounded": [],
+    "judge": {
+      "faithfulness": null,
+      "correctness": null,
+      "faithfulness_reason": "empty_or_refusal",
+      "correctness_reason": ""
+    },
+    "latency": {
+      "retrieve_ms": 43,
+      "rerank_ms": 109,
+      "llm_ms": 765,
+      "total_ms": 929
+    }
+  },
+  {
+    "id": "v10",
+    "question": "What is Bayes theorem and how is probability calculated in Naive Bayes?",
+    "expected_video": "10",
+    "expected_window": [
+      300,
+      520
+    ],
+    "retrieved_sources": [
+      {
+        "number": "10",
+        "timestamp": "1m26s"
+      },
+      {
+        "number": "10",
+        "timestamp": "0m59s"
+      },
+      {
+        "number": "10",
+        "timestamp": "0m13s"
+      }
+    ],
+    "answer": "**Bayes theorem** is introduced in the course as the *base theorem* that underlies the Naive Bayes algorithm. It is the fundamental rule that lets us compute the probability of a class (or outcome) by combining prior knowledge with the likelihood of the observed data — essentially “the probability of A given B.” The instructor points out that before diving into the Naive Bayes algorithm you must understand this theorem (Video 10, 0:59).\n\nIn **Naive Bayes**, the actual class‑probability is calculated by applying Bayes theorem **under the assumption that all features are independent events**. Because the features are treated as independent, the joint likelihood of the features given a class can be obtained by simply multiplying the individual probabilities of each feature. This simplification (the “naive” part) lets us compute:\n\n\\[\nP(\\text{class} \\mid \\text{features}) \\propto P(\\text{class}) \\times \\prod_{i} P(\\text{feature}_i \\mid \\text{class})\n\\]\n\nwhere:\n\n* \\(P(\\text{class})\\) is the prior probability of the class,  \n* \\(P(\\",
+    "is_empty": false,
+    "is_refusal": false,
+    "citations_emitted": [],
+    "citations_grounded": [],
+    "judge": {
+      "faithfulness": 2,
+      "correctness": 3,
+      "faithfulness_reason": "The answer contains significant mathematical details (the formula, the independence assumption leading to multiplication of probabilities, and the definition of prior/likelihood) that are not present in the retrieved context. The context only mentions that Bayes theorem is a prerequisite and discusses independent/dependent events, but does not provide the formula or the specific calculation method for Naive Bayes.",
+      "correctness_reason": "The answer correctly identifies Bayes theorem as a prerequisite and mentions the independence assumption, which aligns with the 'Naive' part. However, it fails to cover the specific 'class/color probability examples' requested in the reference key points, and the explanation is cut off. It addresses the general concept but misses the specific illustrative examples required by the reference."
+    },
+    "latency": {
+      "retrieve_ms": 38,
+      "rerank_ms": 50,
+      "llm_ms": 1047,
+      "total_ms": 1146
+    }
+  },
+  {
+    "id": "v11",
+    "question": "How does Naive Bayes multiply conditional probabilities for categorical features like sunny outlook?",
+    "expected_video": "11",
+    "expected_window": [
+      480,
+      1200
+    ],
+    "retrieved_sources": [
+      {
+        "number": "10",
+        "timestamp": "0m59s"
+      },
+      {
+        "number": "10",
+        "timestamp": "1m18s"
+      },
+      {
+        "number": "10",
+        "timestamp": "0m42s"
+      }
+    ],
+    "answer": "This topic isn't covered in this course. Try searching for it elsewhere.",
+    "is_empty": false,
+    "is_refusal": true,
+    "citations_emitted": [],
+    "citations_grounded": [],
+    "judge": {
+      "faithfulness": null,
+      "correctness": null,
+      "faithfulness_reason": "empty_or_refusal",
+      "correctness_reason": ""
+    },
+    "latency": {
+      "retrieve_ms": 12,
+      "rerank_ms": 24,
+      "llm_ms": 2354,
+      "total_ms": 2394
+    }
+  },
+  {
+    "id": "v12",
+    "question": "How does K-Nearest Neighbours classify a new point based on nearby categories?",
+    "expected_video": "12",
+    "expected_window": [
+      380,
+      580
+    ],
+    "retrieved_sources": [
+      {
+        "number": "38",
+        "timestamp": "30m09s"
+      },
+      {
+        "number": "38",
+        "timestamp": "26m45s"
+      },
+      {
+        "number": "38",
+        "timestamp": "30m15s"
+      }
+    ],
+    "answer": "This topic isn't covered in this course. Try searching for it elsewhere.",
+    "is_empty": false,
+    "is_refusal": true,
+    "citations_emitted": [],
+    "citations_grounded": [],
+    "judge": {
+      "faithfulness": null,
+      "correctness": null,
+      "faithfulness_reason": "empty_or_refusal",
+      "correctness_reason": ""
+    },
+    "latency": {
+      "retrieve_ms": 12,
+      "rerank_ms": 19,
+      "llm_ms": 8383,
+      "total_ms": 8418
+    }
+  },
+  {
+    "id": "v13",
+    "question": "What is the bias-variance tradeoff, overfitting, and underfitting?",
+    "expected_video": "13",
+    "expected_window": [
+      560,
+      760
+    ],
+    "retrieved_sources": [
+      {
+        "number": "5",
+        "timestamp": "5m50s"
+      },
+      {
+        "number": "25",
+        "timestamp": "5m31s"
+      },
+      {
+        "number": "23",
+        "timestamp": "6m54s"
+      }
+    ],
+    "answer": "**Bias‑Variance Trade‑off**\n\n- The goal of a good (generalized) model is to have **low bias** (the model’s predictions are close to the true relationship) **and low variance** (the model’s performance is stable across different data samples).  \n  - *Reference:* Video 5 – “The quality of generalized model is that they need low bias and low variance” (5 min 50 s).\n\n**Overfitting**\n\n- Happens when the model fits the training data **very well** (high training accuracy) but performs poorly on unseen data (low test accuracy).  \n- In this situation the model exhibits **low bias** (it captures the training patterns) but **high variance** (its predictions change a lot with new data).  \n  - *Reference:* Video 23 – “If the accuracy of my training data is high and the accuracy of the test data is low … our scenario will be overfitting condition” (6 min 54 s).  \n  - *Reference:* Video 25 – “Overfitting means low bias, low bias and high variance” (5 min 31 s).\n\n**Underfitting**\n\n- Occurs when the model is too simple to capture the underlying pattern, leading to **low accuracy on both training and test data**.  \n- This reflects **high bias** (the model is systematically wrong) and **high variance** (the model does not learn enough from the data).  \n  - *Reference:* Video 23 – “If the accuracy of my training data is low and this accuracy is also",
+    "is_empty": false,
+    "is_refusal": false,
+    "citations_emitted": [],
+    "citations_grounded": [],
+    "judge": {
+      "faithfulness": 2,
+      "correctness": 2,
+      "faithfulness_reason": "The answer contains a significant factual error regarding underfitting, claiming it has 'high variance'. The retrieved context (Video 5) explicitly states that when both accuracies are low (underfitting), it is 'high bias and high variance' in one part but standard ML theory and the context's implication of 'generalized model needs low bias and low variance' combined with the explicit 'low bias, high variance' for overfitting implies underfitting is high bias, low variance. More critically, Video 23 lists 'high bias, low bias, high bias, low variance' in a jumbled way, but Video 5 says 'Here both the accuracy are less, so here we will write high bias and high variance.' Wait, let me re-read Video 5 carefully. 'Here both the accuracy are less, so here we will write high bias and high variance.' This is actually a transcription error in the source or a specific (incorrect) claim in the video. However, standard definition is High Bias, Low Variance. The answer says 'high bias and high variance'. If the context says 'high bias and high variance' for underfitting, then the answer is faithful to the *context* even if the context is wrong. Let's look at Video 23: 'high bias, low bias, high bias, low variance'. It's messy. But Video 5 explicitly says 'high bias and high variance' for the scenario where both accuracies are low. So the answer is faithful to the provided text. However, the answer also claims 'high variance' for underfitting. Is that supported? Video 5: 'Here both the accuracy are less, so here we will write high bias and high variance.' Yes, it is supported by the text. BUT, the answer also says 'low bias (the model’s predictions are close to the true relationship)'. This is a definition not in the text. The text only links low bias to high training accuracy. The definition 'predictions are close to true relationship' is outside knowledge. Also, the answer cuts off at the end. The most damaging part is if the context is contradictory. Video 5 says underfitting is high bias/high variance. Standard is high bias/low variance. The answer follows the context. So faithfulness might be higher. Let's re-evaluate. The answer defines bias/variance with external definitions ('close to true relationship', 'stable across different data samples'). These are not in the context. The context only gives the accuracy/bias/variance mapping. Therefore, the definitions are unsupported. Score 3 or 4? 'Minor harmless phrasing extrapolation' vs 'Partially grounded'. The definitions are core to the question 'What is...'. They are not in the context. So it relies on outside knowledge. Score 3. Wait, the prompt asks if ALL factual claims are supported. The definitions are factual claims. They are not in the context. So it's not a 5 or 4. It's a 3 or 2. Given the context is very messy and the answer tries to synthesize, but adds external definitions, 3 is appropriate. Actually, looking at Video 5 again: 'The quality of generalized model is that they need low bias and low variance.' It doesn't define what low bias *is*. The answer defines it. That is outside knowledge. So faithfulness is 3.",
+      "correctness_reason": "The answer incorrectly defines underfitting as having 'high variance'. While the provided context (Video 5) confusingly states 'high bias and high variance' for underfitting, the standard and correct definition (and likely the intended meaning of the reference key points which distinguish underfitting as high bias) is high bias and low variance. Furthermore, the answer is incomplete (cuts off). It fails to clearly distinguish the variance component correctly according to standard ML theory, which is the core of the 'bias-variance tradeoff' question. The reference key points emphasize distinguishing underfitting (high bias) from overfitting (high variance). The answer muddles this by attributing high variance to underfitting (following the flawed context), which is technically incorrect in a general sense, though faithful to the specific (flawed) video transcript. However, as a teaching assistant, providing the wrong definition of underfitting's variance is a major correctness error. Also, the answer is truncated."
+    },
+    "latency": {
+      "retrieve_ms": 13,
+      "rerank_ms": 17,
+      "llm_ms": 7257,
+      "total_ms": 7292
+    }
+  },
+  {
+    "id": "v14",
+    "question": "What are precision, recall, and the F-beta score?",
+    "expected_video": "14",
+    "expected_window": [
+      720,
+      1300
+    ],
+    "retrieved_sources": [
+      {
+        "number": "14",
+        "timestamp": "7m12s"
+      },
+      {
+        "number": "14",
+        "timestamp": "1m00s"
+      },
+      {
+        "number": "37",
+        "timestamp": "63m20s"
+      }
+    ],
+    "answer": "**Precision, recall, and the F‑beta score are the key performance metrics that Krish Na",
+    "is_empty": false,
+    "is_refusal": false,
+    "citations_emitted": [],
+    "citations_grounded": [],
+    "judge": {
+      "faithfulness": 1,
+      "correctness": 1,
+      "faithfulness_reason": "The answer is incomplete and introduces a name 'Krish Na' which is not present in the provided context, constituting a hallucination.",
+      "correctness_reason": "The answer is cut off and fails to define precision, recall, or the F-beta score, missing all key points."
+    },
+    "latency": {
+      "retrieve_ms": 41,
+      "rerank_ms": 96,
+      "llm_ms": 6202,
+      "total_ms": 6350
+    }
+  },
+  {
+    "id": "v15",
+    "question": "How does a support vector machine classifier use hyperplanes and marginal planes?",
+    "expected_video": "15",
+    "expected_window": [
+      200,
+      380
+    ],
+    "retrieved_sources": [
+      {
+        "number": "16",
+        "timestamp": "0m44s"
+      },
+      {
+        "number": "15",
+        "timestamp": "4m19s"
+      },
+      {
+        "number": "15",
+        "timestamp": "1m28s"
+      }
+    ],
+    "answer": "A support vector machine (SVM) builds **one central hyper‑plane** that separates the classes and then places **two margin (or marginal) planes** on either side of that hyper‑plane.  \n- The hyper‑plane is the decision boundary that the model will use to assign a class label.  \n- The two margin planes are drawn parallel to the hyper‑plane at the closest distance to the nearest data points (the “support vectors”).  \n\nThe SVM’s objective is to **maximize the distance (the margin) between these two marginal planes**, because a larger margin generally leads to better generalization on unseen data. When the data are perfectly separable, all points lie outside the margins (a “hard margin” case); if some points fall inside, a soft‑margin approach allows limited violations while still trying to keep the margin as wide as possible【Video 15, 4m19s】.  \n\nThus, the classifier uses the hyper‑plane for decision making and the marginal planes to define and maximize the margin that separates the classes【Video 15, 1m28s】.",
+    "is_empty": false,
+    "is_refusal": false,
+    "citations_emitted": [
+      [
+        "15",
+        "4m19s"
+      ],
+      [
+        "15",
+        "1m28s"
+      ]
+    ],
+    "citations_grounded": [
+      [
+        "15",
+        "4m19s"
+      ],
+      [
+        "15",
+        "1m28s"
+      ]
+    ],
+    "judge": {
+      "faithfulness": 4,
+      "correctness": 5,
+      "faithfulness_reason": "The answer is largely grounded in the context, which mentions the hyperplane, two marginal planes, and the aim to maximize the distance. However, specific details like 'parallel', 'support vectors', 'generalization', and 'soft-margin' are not explicitly stated in the provided text snippets, representing minor extrapolation from standard SVM knowledge not present in the context.",
+      "correctness_reason": "The answer accurately explains the construction of the separating hyperplane and the two marginal planes, and correctly identifies the objective of maximizing the margin between them, covering all reference key points clearly."
+    },
+    "latency": {
+      "retrieve_ms": 36,
+      "rerank_ms": 42,
+      "llm_ms": 10381,
+      "total_ms": 10469
+    }
+  },
+  {
+    "id": "v16",
+    "question": "How does Support Vector Regression use marginal planes and the epsilon tube?",
+    "expected_video": "16",
+    "expected_window": [
+      120,
+      640
+    ],
+    "retrieved_sources": [
+      {
+        "number": "16",
+        "timestamp": "10m41s"
+      },
+      {
+        "number": "16",
+        "timestamp": "0m23s"
+      },
+      {
+        "number": "16",
+        "timestamp": "2m02s"
+      }
+    ],
+    "answer": "Support Vector Regression (SVR) builds on the idea of a **marginal plane** that you already saw in Support Vector Classification. In SVR you first fit a straight line (the “best‑fit” regression line) and then create two parallel planes — one above and one below the line — at a distance **ε** (epsilon) from it. This pair of planes forms the **ε‑tube** (or epsilon‑insensitive tube) around the regression line.\n\n- Any training point that falls **inside** this ε‑tube is considered “good enough”; the model does **not** penalize it (the loss is zero).  \n- Points that lie **outside** the tube (i.e., whose predicted value is more than ε away from the true value) are penalized. The constraint described in the video is that a prediction must be **≤ ε + ηᵢ** (where ηᵢ is the slack for point i) – this is the upper marginal plane; similarly, there is a lower marginal plane at **‑ε – ηᵢ**",
+    "is_empty": false,
+    "is_refusal": false,
+    "citations_emitted": [],
+    "citations_grounded": [],
+    "judge": {
+      "faithfulness": 4,
+      "correctness": 5,
+      "faithfulness_reason": "The answer correctly identifies the best-fit line, marginal planes, and epsilon constraint from the context. The specific details about zero loss inside the tube and the symmetric lower plane are standard SVR definitions not explicitly detailed in the provided text snippets, but they are consistent with the context's mention of constraints and do not contradict it.",
+      "correctness_reason": "The answer accurately explains how SVR uses marginal planes to define an epsilon-insensitive tube around a best-fit line, covering all reference key points clearly."
+    },
+    "latency": {
+      "retrieve_ms": 38,
+      "rerank_ms": 35,
+      "llm_ms": 1157,
+      "total_ms": 1243
+    }
+  },
+  {
+    "id": "v17",
+    "question": "How do SVM kernels transform data into higher dimensions to make it linearly separable?",
+    "expected_video": "17",
+    "expected_window": [
+      440,
+      640
+    ],
+    "retrieved_sources": [
+      {
+        "number": "17",
+        "timestamp": "3m21s"
+      },
+      {
+        "number": "17",
+        "timestamp": "5m20s"
+      },
+      {
+        "number": "17",
+        "timestamp": "0m38s"
+      }
+    ],
+    "answer": "SVM kernels work by **applying a mathematical transformation to the original feature space**, which maps each data point into a higher‑dimensional space where the classes become linearly separable.\n\n* In the video you can see that when the original 2‑D data is not linearly separable, the kernel “does a transformation on these data points” by using a specific formula (e.g., polynomial, RBF, or sigmoid) — this is described at **Video 17, 3:21**.  \n* After this transformation, the same points now lie in a space where a **linear SVC can draw a single hyperplane** (and its margin planes) that separates the classes, as shown at **Video 17, 5:20**.  \n* The overall intuition—creating a best‑fit line (or hyperplane) with two margin planes for classification—is introduced at the start of the discussion in **Video 17, 0:38**.\n\nSo, the kernel’s role is to mathematically map the original, non‑separable data into a higher‑dimensional space, after which a linear classifier (linear SVC) can separate the classes with a straight hyperplane.",
+    "is_empty": false,
+    "is_refusal": false,
+    "citations_emitted": [],
+    "citations_grounded": [],
+    "judge": {
+      "faithfulness": 5,
+      "correctness": 5,
+      "faithfulness_reason": "The answer accurately reflects the content of the retrieved video transcripts, citing specific timestamps and correctly summarizing the transformation process, kernel types, and the role of the linear SVC without introducing unsupported external facts.",
+      "correctness_reason": "The answer correctly explains that SVM kernels transform non-linearly separable data into a higher-dimensional space where a linear separator (hyperplane) can be applied, fully addressing the question and covering the reference key points."
+    },
+    "latency": {
+      "retrieve_ms": 39,
+      "rerank_ms": 34,
+      "llm_ms": 1012,
+      "total_ms": 1098
+    }
+  },
+  {
+    "id": "v18",
+    "question": "How does a decision tree split pure vs impure nodes using entropy and information gain?",
+    "expected_video": "18",
+    "expected_window": [
+      640,
+      1600
+    ],
+    "retrieved_sources": [
+      {
+        "number": "19",
+        "timestamp": "0m13s"
+      },
+      {
+        "number": "34",
+        "timestamp": "2m01s"
+      },
+      {
+        "number": "18",
+        "timestamp": "1m38s"
+      }
+    ],
+    "answer": "A decision‑tree classifier decides where to split by measuring how “pure” or “impure” a node is.  \n- **Impurity measures** – The tree uses **entropy** (or the Gini index) to quantify impurity. A node that contains mostly one class has low entropy (high purity), while a node with a mix of classes has high entropy (low purity).  \n- **Information gain** – For every possible feature and split point, the algorithm computes the **information gain**, which is the reduction in entropy achieved by that split:  \n\n\\[\n\\text{Information Gain} = \\text{Entropy (parent)} - \\sum_{k}\\frac{N_k}{N_{\\text{parent}}}\\,\\text{Entropy (child}_k\\text{)}\n\\]\n\n- **Choosing the split** – The split that yields the **largest information gain** (i.e., the greatest drop in impurity) is selected, because it creates the most “pure” child nodes. This process repeats recursively, building the tree until a stopping condition is met.\n\nThese concepts are introduced in the decision‑tree intuition video where Krish Naik explains entropy, Gini index, purity split, and information gain as the criteria for selecting splits【Video 18: Part 1‑Decision Tree Classifier Indepth Intuition In Hindi｜ 1m38s】.",
+    "is_empty": false,
+    "is_refusal": false,
+    "citations_emitted": [
+      [
+        "18",
+        "1m38s"
+      ]
+    ],
+    "citations_grounded": [
+      [
+        "18",
+        "1m38s"
+      ]
+    ],
+    "judge": {
+      "faithfulness": 4,
+      "correctness": 5,
+      "faithfulness_reason": "The answer correctly identifies the concepts (entropy, Gini, information gain, purity) mentioned in the context. However, it includes a specific mathematical formula for Information Gain which is not explicitly present in the retrieved text snippets, representing a minor extrapolation of standard knowledge not strictly grounded in the provided context.",
+      "correctness_reason": "The answer accurately explains how decision trees use entropy and information gain to distinguish between pure and impure nodes and select splits, covering all reference key points clearly."
+    },
+    "latency": {
+      "retrieve_ms": 37,
+      "rerank_ms": 50,
+      "llm_ms": 994,
+      "total_ms": 1092
+    }
+  },
+  {
+    "id": "v19",
+    "question": "Why do unconstrained decision trees overfit and what are pre-pruning and post-pruning?",
+    "expected_video": "19",
+    "expected_window": [
+      120,
+      320
+    ],
+    "retrieved_sources": [
+      {
+        "number": "19",
+        "timestamp": "7m07s"
+      },
+      {
+        "number": "19",
+        "timestamp": "3m34s"
+      },
+      {
+        "number": "19",
+        "timestamp": "0m51s"
+      }
+    ],
+    "answer": "Unconstrained decision trees tend to **over‑fit** because they are grown until every leaf node is pure (i.e., until the tree perfectly memorises the training data). As Krish explains, when a tree is built “till the whole leaf node” from the training set, its performance on unseen test data drops, which is the classic over‑fitting situation【Video 19: Part 2 – 3m34s】.\n\n**Pre‑pruning** (also called early stopping) means you **apply constraints while the tree is being built**. You set hyper‑parameters such as `max_depth`, `max_features`, etc., before the construction starts, and the algorithm stops splitting once those limits are reached. This prevents the tree from growing too deep in the first place【Video 19: Part 2 – 7m07s】.\n\n**Post‑pruning** is the opposite approach: you first **grow the full tree** without any restrictions, and after it is built you prune back some branches (remove nodes) to simplify the model. This is done after the tree is constructed, hence the name “post” pruning【Video 19: Part 2 – 0m51s】【Video 19: Part 2 – 7m07s】.\n\nKrish also notes a practical tip: **post‑pruning is often used for smaller data sets** because the fully grown tree will be relatively small, making it easier to prune back without losing too much information【Video 19: Part 2 – 7m07s】.",
+    "is_empty": false,
+    "is_refusal": false,
+    "citations_emitted": [
+      [
+        "19",
+        "3m34s"
+      ],
+      [
+        "19",
+        "7m07s"
+      ],
+      [
+        "19",
+        "0m51s"
+      ]
+    ],
+    "citations_grounded": [
+      [
+        "19",
+        "3m34s"
+      ],
+      [
+        "19",
+        "7m07s"
+      ],
+      [
+        "19",
+        "0m51s"
+      ]
+    ],
+    "judge": {
+      "faithfulness": 5,
+      "correctness": 5,
+      "faithfulness_reason": "All claims are directly supported by the retrieved context, including the definition of overfitting, the distinction between pre and post-pruning, and the specific advice regarding smaller datasets.",
+      "correctness_reason": "The answer accurately explains why unconstrained trees overfit (growing to pure leaves) and clearly defines both pre-pruning and post-pruning, covering all reference key points."
+    },
+    "latency": {
+      "retrieve_ms": 38,
+      "rerank_ms": 74,
+      "llm_ms": 1259,
+      "total_ms": 1383
+    }
+  },
+  {
+    "id": "v20",
+    "question": "How do you apply post-pruning to a decision tree in Python to stop unnecessary splits?",
+    "expected_video": "20",
+    "expected_window": [
+      650,
+      830
+    ],
+    "retrieved_sources": [
+      {
+        "number": "21",
+        "timestamp": "0m36s"
+      },
+      {
+        "number": "21",
+        "timestamp": "0m08s"
+      },
+      {
+        "number": "19",
+        "timestamp": "7m14s"
+      }
+    ],
+    "answer": "To use **post‑pruning** in Python you first let the decision‑tree algorithm grow the full tree on your data, and **after the tree is built** you",
+    "is_empty": false,
+    "is_refusal": false,
+    "citations_emitted": [],
+    "citations_grounded": [],
+    "judge": {
+      "faithfulness": 5,
+      "correctness": 2,
+      "faithfulness_reason": "The answer correctly states that post-pruning involves growing the full tree first and then applying pruning, which is explicitly supported by the retrieved context ('post pruning means, first you construct the decision tree then you apply it').",
+      "correctness_reason": "The answer is incomplete and cuts off mid-sentence. It fails to mention the specific method (max_depth) or the visualization of splits (Iris dataset) required by the reference key points, making it only partially correct."
+    },
+    "latency": {
+      "retrieve_ms": 38,
+      "rerank_ms": 50,
+      "llm_ms": 1141,
+      "total_ms": 1240
+    }
+  },
+  {
+    "id": "v21",
+    "question": "What is pre-pruning in decision trees and when are its parameters applied?",
+    "expected_video": "21",
+    "expected_window": [
+      120,
+      300
+    ],
+    "retrieved_sources": [
+      {
+        "number": "19",
+        "timestamp": "7m07s"
+      },
+      {
+        "number": "21",
+        "timestamp": "3m26s"
+      },
+      {
+        "number": "19",
+        "timestamp": "7m54s"
+      }
+    ],
+    "answer": "**Pre‑pruning** is the technique of limiting the growth of a decision tree **while the tree is being built** by setting hyper‑parameters (e.g., `max_depth`, `max_features`, `criterion`, `splitter`, `min_samples_split`, `min_samples_leaf`, `min_weight_fraction_leaf`, etc.). The algorithm tries different combinations of these parameters during construction and selects the set that yields the highest accuracy, so the tree never grows to its full depth.  \n\n**When the parameters are applied:**  \n- The parameters are applied **during the construction phase** of the tree (i.e., before the tree is fully grown).  \n- Pre‑pruning is especially useful for **larger datasets**, because you can avoid building an overly complex tree and obtain an efficient model without having to grow the tree to the end.  \n\n**Citations**  \n- Definition of pre‑pruning and its contrast with post‑pruning: Video 19, 7 m 07 s.  \n- Use of pre‑pruning for larger datasets and the idea",
+    "is_empty": false,
+    "is_refusal": false,
+    "citations_emitted": [],
+    "citations_grounded": [],
+    "judge": {
+      "faithfulness": 5,
+      "correctness": 4,
+      "faithfulness_reason": "The answer accurately reflects the retrieved context, which defines pre-pruning as applying hyperparameters during tree construction and notes its efficiency for larger datasets. All specific parameters mentioned are listed in the context.",
+      "correctness_reason": "The answer correctly explains pre-pruning and when parameters are applied (during construction). It covers the main concept but omits the specific mention of GridSearchCV, which is a key point in the reference for how these parameters are typically tuned."
+    },
+    "latency": {
+      "retrieve_ms": 38,
+      "rerank_ms": 44,
+      "llm_ms": 1099,
+      "total_ms": 1192
+    }
+  },
+  {
+    "id": "v22",
+    "question": "How does decision tree regression split nodes using variance reduction?",
+    "expected_video": "22",
+    "expected_window": [
+      380,
+      540
+    ],
+    "retrieved_sources": [
+      {
+        "number": "34",
+        "timestamp": "1m16s"
+      },
+      {
+        "number": "34",
+        "timestamp": "2m01s"
+      },
+      {
+        "number": "34",
+        "timestamp": "2m15s"
+      }
+    ],
+    "answer": "This topic isn't covered in this course. Try searching for it elsewhere.",
+    "is_empty": false,
+    "is_refusal": true,
+    "citations_emitted": [],
+    "citations_grounded": [],
+    "judge": {
+      "faithfulness": null,
+      "correctness": null,
+      "faithfulness_reason": "empty_or_refusal",
+      "correctness_reason": ""
+    },
+    "latency": {
+      "retrieve_ms": 33,
+      "rerank_ms": 36,
+      "llm_ms": 726,
+      "total_ms": 808
+    }
+  },
+  {
+    "id": "v23",
+    "question": "What is the difference between training data, validation data, and test data?",
+    "expected_video": "23",
+    "expected_window": [
+      480,
+      680
+    ],
+    "retrieved_sources": [
+      {
+        "number": "21",
+        "timestamp": "7m54s"
+      },
+      {
+        "number": "24",
+        "timestamp": "0m05s"
+      },
+      {
+        "number": "9",
+        "timestamp": "8m49s"
+      }
+    ],
+    "answer": "**Training data** – This is the portion of the dataset that the model actually learns from. Krish explains that we “use training data to train the model”【Video 24】.  \n\n**Validation data** – A subset taken from the training data that is used **only for",
+    "is_empty": false,
+    "is_refusal": false,
+    "citations_emitted": [],
+    "citations_grounded": [],
+    "judge": {
+      "faithfulness": 5,
+      "correctness": 2,
+      "faithfulness_reason": "The claims made in the answer (training data is used to train the model, validation data is a subset of training data) are directly supported by Video 24 in the retrieved context.",
+      "correctness_reason": "The answer is incomplete (cuts off mid-sentence) and fails to define test data or explain the separation of test data from the training/validation split, which are key points in the reference."
+    },
+    "latency": {
+      "retrieve_ms": 37,
+      "rerank_ms": 51,
+      "llm_ms": 1076,
+      "total_ms": 1176
+    }
+  },
+  {
+    "id": "v24",
+    "question": "How do you run cross-validation in Python using GridSearchCV?",
+    "expected_video": "24",
+    "expected_window": [
+      350,
+      550
+    ],
+    "retrieved_sources": [
+      {
+        "number": "25",
+        "timestamp": "0m07s"
+      },
+      {
+        "number": "6",
+        "timestamp": "3m59s"
+      },
+      {
+        "number": "24",
+        "timestamp": "6m50s"
+      }
+    ],
+    "answer": "To run cross‑validation with **GridSearchCV** in Python you follow these steps:\n\n1. **Import the required classes**  \n   ```python\n   from sklearn.model_selection import GridSearchCV\n   ```  \n   (as shown in Video 6, 3m59s)\n\n2. **Choose the estimator you want to tune** (e.g., a Ridge regressor, DecisionTreeRegressor, etc.).  \n   ```python\n   from sklearn.linear_model import Ridge        # or any other model\n   estimator = Ridge()\n   ```\n\n3. **Define the hyper‑parameter",
+    "is_empty": false,
+    "is_refusal": false,
+    "citations_emitted": [
+      [
+        "6",
+        "3m59s"
+      ]
+    ],
+    "citations_grounded": [
+      [
+        "6",
+        "3m59s"
+      ]
+    ],
+    "judge": {
+      "faithfulness": 5,
+      "correctness": 4,
+      "faithfulness_reason": "The answer correctly cites the import statement from Video 6 and the usage of GridSearchCV for splitting data/tuning from Video 24. All factual claims are supported by the retrieved context.",
+      "correctness_reason": "The answer accurately describes the process of using GridSearchCV for cross-validation and hyperparameter tuning, covering the key points of splitting data and evaluating parameters, although the text is cut off at the end."
+    },
+    "latency": {
+      "retrieve_ms": 42,
+      "rerank_ms": 47,
+      "llm_ms": 902,
+      "total_ms": 1003
+    }
+  },
+  {
+    "id": "v25",
+    "question": "What are K-fold and stratified K-fold cross-validation for imbalanced datasets?",
+    "expected_video": "25",
+    "expected_window": [
+      520,
+      900
+    ],
+    "retrieved_sources": [
+      {
+        "number": "25",
+        "timestamp": "1m17s"
+      },
+      {
+        "number": "25",
+        "timestamp": "14m04s"
+      },
+      {
+        "number": "25",
+        "timestamp": "13m55s"
+      }
+    ],
+    "answer": "**K‑fold cross‑validation**  \n- The data set is divided into *K* equal‑sized “folds”.  \n- The model is trained *K* times; each time one different fold is held out as the validation set and the remaining *K – 1 folds are used for training.  \n- This is a standard way to estimate model performance, but when the data are **imbalanced** it can create folds where the minority class is under‑represented or even missing, which hurts the reliability of the evaluation.  \n*(Video 25, start of the video where the list of types is shown – “K fold cross validation”)*\n  \n**Stratified K‑fold cross‑validation**  \n- Works like K‑fold, but it **preserves the class distribution** in every fold.  \n- When the training and validation splits are created, each fold contains approximately the same proportion of each target class as the whole data set.  \n- Because the class ratios are maintained, it is especially useful for **imbalanced datasets**, ensuring that the minority class is represented in every validation fold.  \n*(Video 25, 14:04 – 14:04 and 13:55 – 13:55 where Krish explains that stratified K‑fold “will make sure … equal or more approximately equal proportion … of all the categories will remain”)*\n",
+    "is_empty": false,
+    "is_refusal": false,
+    "citations_emitted": [],
+    "citations_grounded": [],
+    "judge": {
+      "faithfulness": 4,
+      "correctness": 3,
+      "faithfulness_reason": "The answer accurately reflects the context regarding stratified K-fold preserving class proportions and the disadvantage of plain K-fold on imbalanced data. However, the specific mechanical details of K-fold (dividing into K equal-sized folds, training K times) are not explicitly detailed in the provided text snippets, which only list the types and discuss the imbalanced data issue. Thus, it relies on standard domain knowledge for the K-fold definition, making it 'almost fully grounded' but not strictly 5.",
+      "correctness_reason": "The answer correctly explains K-fold and Stratified K-fold and their relevance to imbalanced datasets. However, it completely omits 'holdout' and 'time-series CV', which are explicitly listed in the reference key points as required topics to cover."
+    },
+    "latency": {
+      "retrieve_ms": 40,
+      "rerank_ms": 86,
+      "llm_ms": 3266,
+      "total_ms": 3403
+    }
+  },
+  {
+    "id": "v26",
+    "question": "What is bagging vs boosting in ensemble techniques?",
+    "expected_video": "26",
+    "expected_window": [
+      60,
+      580
+    ],
+    "retrieved_sources": [
+      {
+        "number": "26",
+        "timestamp": "3m18s"
+      },
+      {
+        "number": "34",
+        "timestamp": "10m26s"
+      },
+      {
+        "number": "34",
+        "timestamp": "0m36s"
+      }
+    ],
+    "answer": "**Bagging (Bootstrap Aggregating)**  \n- Bagging is an **ensemble technique** that helps turn a high‑variance model into a low‑variance one, improving test‑set accuracy (Video 26 – 3 m 18 s).  \n- The process: start with a single dataset, preprocess it, and train **one model** (e.g., a decision tree, logistic regression, etc.).  \n- Bagging creates **multiple independent models** by sampling the data (both rows and features) and trains them **in parallel**. The predictions of these models are then combined (e.g., by majority vote or averaging).  \n- Because each model sees a different random subset of the data, the overall ensemble reduces over‑fitting (high variance) while keeping bias low.\n\n**Boosting**  \n- Boosting is the **second major category of ensemble techniques** (Video 34 – 0 m 36 s). It focuses on reducing **bias** by converting many weak learners into a strong learner.  \n- Unlike bagging, boosting builds models **sequentially**: each new model is trained to correct the errors made by the previous ones (Video 34 – 10 m 26 s).  \n- After each weak learner is trained, a **confidence weight** (e.g., 20 %, 30 %) is assigned to it. These weights reflect how much influence each learner has in the final prediction.  \n- The final boosted model is a weighted combination of all weak learners (e",
+    "is_empty": false,
+    "is_refusal": false,
+    "citations_emitted": [],
+    "citations_grounded": [],
+    "judge": {
+      "faithfulness": 4,
+      "correctness": 5,
+      "faithfulness_reason": "The answer is largely grounded in the context. It correctly cites the parallel nature of bagging and sequential nature of boosting, as well as the weight assignment in boosting. However, the claim that boosting focuses on reducing 'bias' is not explicitly stated in the provided text (which focuses on weights and sequential training), and the specific mention of 'majority vote' for bagging is an extrapolation, though a standard one. The context supports the core mechanics described.",
+      "correctness_reason": "The answer accurately explains the difference between bagging (parallel, sampling, averaging/voting) and boosting (sequential, error correction, weighted combination). It covers all reference key points clearly and accurately."
+    },
+    "latency": {
+      "retrieve_ms": 50,
+      "rerank_ms": 170,
+      "llm_ms": 8242,
+      "total_ms": 8474
+    }
+  },
+  {
+    "id": "v27",
+    "question": "How does Random Forest work for classification and regression?",
+    "expected_video": "27",
+    "expected_window": [
+      360,
+      720
+    ],
+    "retrieved_sources": [
+      {
+        "number": "27",
+        "timestamp": "0m04s"
+      },
+      {
+        "number": "34",
+        "timestamp": "0m12s"
+      },
+      {
+        "number": "28",
+        "timestamp": "6m15s"
+      }
+    ],
+    "answer": "Random Forest is an ensemble method that uses **bagging** (bootstrap‑aggregating) to build many decision trees in parallel and then combines their predictions.\n\n**How it works (both classification and regression)**  \n\n1. **Data sampling (row sampling)** – For each tree, a random subset of the training rows is drawn **with replacement** (bootstrap sample). Because of this, roughly 2⁄3 of the original data end up in the tree’s training set, while the remaining 1⁄3 are never selected and become the *out‑of‑bag* (OOB) data — these OOB points are later used to estimate the model’s accuracy ([Video 28, 6m15s]).\n\n2. **Feature sampling (column sampling)** – At every split inside a tree, only a random subset of the features is considered. This decorrelates the trees and improves the ensemble’s robustness.\n\n3. **Training parallel trees** – Each bootstrap‑sampled dataset is used to grow a full decision tree (no pruning). Because the rows and the features are sampled differently for each tree, the trees are diverse.\n\n4. **Prediction aggregation**  \n   * **Classification** – Each tree votes for a class label; the class that receives the majority of votes is the final prediction.  \n   * **Regression** – Each tree outputs a numeric value; the final prediction is the average (mean) of all tree outputs.\n\n5. **Model evaluation with OOB score** – Since each observation is OOB for about 1⁄3 of the trees, we can compute an unbiased validation accuracy (or error) by aggregating the predictions of the trees where that observation was OOB. This OOB score serves",
+    "is_empty": false,
+    "is_refusal": false,
+    "citations_emitted": [
+      [
+        "28",
+        "6m15s"
+      ]
+    ],
+    "citations_grounded": [
+      [
+        "28",
+        "6m15s"
+      ]
+    ],
+    "judge": {
+      "faithfulness": 4,
+      "correctness": 5,
+      "faithfulness_reason": "The answer is largely grounded in the context, which mentions bagging, row/feature sampling, parallel learners, and OOB evaluation (2/3 vs 1/3 split). However, specific details like 'majority vote' for classification, 'average' for regression, and 'no pruning' are not explicitly stated in the provided text snippets, representing minor extrapolation from general knowledge.",
+      "correctness_reason": "The answer accurately explains the mechanism of Random Forest, covering all reference key points: combining multiple trees, row/feature sampling (bootstrapping), and aggregating predictions for both classification and regression."
+    },
+    "latency": {
+      "retrieve_ms": 13,
+      "rerank_ms": 23,
+      "llm_ms": 9042,
+      "total_ms": 9082
+    }
+  },
+  {
+    "id": "v28",
+    "question": "What is Out-Of-Bag (OOB) evaluation and why is roughly one-third of data left out?",
+    "expected_video": "28",
+    "expected_window": [
+      240,
+      420
+    ],
+    "retrieved_sources": [
+      {
+        "number": "28",
+        "timestamp": "0m29s"
+      },
+      {
+        "number": "28",
+        "timestamp": "3m55s"
+      },
+      {
+        "number": "28",
+        "timestamp": "6m18s"
+      }
+    ],
+    "answer": "Out‑of‑Bag (OOB) evaluation is an internal validation method used by Random Forest.  \nWhen the forest builds each decision tree it draws a bootstrap sample from the training set. Because the sampling is done **with replacement**, not every training point is selected for every tree. The points that are **never selected** for a particular tree are called the *out‑of‑bag* samples, and the forest uses them as a built‑in validation set to compute an accuracy (or error) score – the **OOB score**. This lets you estimate model performance without needing a separate hold‑out test set.\n\nWhy about one‑third of the data is left out:  \nMathematically, for a dataset of N points, each bootstrap sample includes roughly 2⁄3 × N points, leaving the remaining 1⁄3 × N points out of the bag. This proportion is mentioned in the video where Krish explains that “2 by 3 multiplied by N data points goes away” in the training sample and “1 by 3 multiplied by N will go in your out‑of‑bag because this data is never selected”【Video 28, 3m55s】. The same idea is reiterated later as “the percentage that is 2 by 3 multiplied by N will go in your training data. 1 by 3 multiplied by N will go in your out of bag”【Video 28, 6m18s】.  \n\nSo, OOB evaluation leverages the roughly one‑third of data that each tree does not see during training to provide an unbiased estimate of the Random Forest’s performance.",
+    "is_empty": false,
+    "is_refusal": false,
+    "citations_emitted": [
+      [
+        "28",
+        "3m55s"
+      ],
+      [
+        "28",
+        "6m18s"
+      ]
+    ],
+    "citations_grounded": [
+      [
+        "28",
+        "3m55s"
+      ],
+      [
+        "28",
+        "6m18s"
+      ]
+    ],
+    "judge": {
+      "faithfulness": 5,
+      "correctness": 5,
+      "faithfulness_reason": "The answer accurately reflects the retrieved context, specifically the 2/3 training and 1/3 OOB split mentioned in the video transcript. The explanation of bootstrap sampling with replacement is standard technical context that supports the video's description of 'random forest' and 'out of bag' without contradicting it.",
+      "correctness_reason": "The answer correctly defines OOB evaluation and explicitly explains the 2/3 vs 1/3 data split as requested by the reference key points."
+    },
+    "latency": {
+      "retrieve_ms": 38,
+      "rerank_ms": 35,
+      "llm_ms": 8231,
+      "total_ms": 8316
+    }
+  },
+  {
+    "id": "v29",
+    "question": "How do you generate an automated EDA report using Pandas Profiling ProfileReport?",
+    "expected_video": "29",
+    "expected_window": [
+      150,
+      340
+    ],
+    "retrieved_sources": [
+      {
+        "number": "29",
+        "timestamp": "1m24s"
+      },
+      {
+        "number": "31",
+        "timestamp": "0m11s"
+      },
+      {
+        "number": "29",
+        "timestamp": "3m29s"
+      }
+    ],
+    "answer": "To generate an automated EDA report with **Pandas Profiling** you just need a few simple steps:\n\n1. **Install the library** (e.g., `pip install pandas-profiling`).  \n2. **Import the required classes** – typically you’ll do:  \n   ```python\n   from pandas_profiling import ProfileReport\n   ```  \n3. **Load your dataset** into a pandas DataFrame (e.g., the `tips` or `titanic` dataset).  \n4. **Create the report** by calling `ProfileReport` on the DataFrame, setting `explorative=True` to get the full set of insights, and optionally `dark_mode=True` for a dark‑themed report:  \n   ```python\n   profile = ProfileReport(df, explorative=True, dark_mode=True)\n   ```  \n5. **Display or save the report** (e.g., `profile.to_notebook_iframe()` in a Jupyter notebook or `profile.to_file(\"report.html\")`).\n\nThese steps are demonstrated in the course video **Video 29 – Automated EDA Using Pandas Profiling** (see the walkthrough at **1:24** and the detailed code snippet at **3:29**).",
+    "is_empty": false,
+    "is_refusal": false,
+    "citations_emitted": [],
+    "citations_grounded": [],
+    "judge": {
+      "faithfulness": 4,
+      "correctness": 5,
+      "faithfulness_reason": "The answer is mostly grounded in the context, which mentions installing, importing ProfileReport, using the tips dataset, and setting explorative/dark_mode. However, the specific method names `to_notebook_iframe` and `to_file` are not present in the retrieved context, representing a minor extrapolation of standard library usage not explicitly supported by the provided text.",
+      "correctness_reason": "The answer accurately addresses the question and covers all reference key points (importing ProfileReport and applying it to a DataFrame like tips). It provides a clear, step-by-step guide that aligns with the video content."
+    },
+    "latency": {
+      "retrieve_ms": 40,
+      "rerank_ms": 41,
+      "llm_ms": 9260,
+      "total_ms": 9354
+    }
+  },
+  {
+    "id": "v30",
+    "question": "How do you perform automated EDA using the AutoViz library?",
+    "expected_video": "30",
+    "expected_window": [
+      0,
+      320
+    ],
+    "retrieved_sources": [
+      {
+        "number": "30",
+        "timestamp": "0m17s"
+      },
+      {
+        "number": "32",
+        "timestamp": "0m22s"
+      },
+      {
+        "number": "32",
+        "timestamp": "0m51s"
+      }
+    ],
+    "answer": "To run an automated exploratory data analysis with **AutoViz**, you only need three simple lines of code:\n\n1. **Install the library** (if it isn’t already installed).  \n2. **Import AutoViz** and create an instance of the visualizer.  \n3. **Pass your dataset** (e.g., a pandas DataFrame or a CSV file path) to the visualizer, and it will automatically generate a full set of visualizations and summary statistics.\n\nThese three steps let AutoViz handle all the plotting and reporting for you, giving you a complete EDA with minimal effort.\n\n**Reference:** Video 30, 0 m 17 s – Krish Naik explains that the entire EDA can be performed with just three lines of code using the AutoViz library.",
+    "is_empty": false,
+    "is_refusal": false,
+    "citations_emitted": [],
+    "citations_grounded": [],
+    "judge": {
+      "faithfulness": 3,
+      "correctness": 3,
+      "faithfulness_reason": "The answer invents specific implementation details (installing, importing, creating an instance, passing a DataFrame/CSV) that are not present in the retrieved context. The context only mentions that AutoViz allows EDA with three lines of code and generates visualizations, but does not provide the code steps or mention CSV files specifically for AutoViz (the CSV reference is from the question, not the context).",
+      "correctness_reason": "The answer correctly identifies that AutoViz performs automated EDA with three lines of code, but it fails to cover the specific reference key point about running it on a CSV file (tips.csv) as demonstrated in the source material implied by the reference. It provides generic steps rather than the specific demonstration requested."
+    },
+    "latency": {
+      "retrieve_ms": 39,
+      "rerank_ms": 41,
+      "llm_ms": 6789,
+      "total_ms": 6882
+    }
+  },
+  {
+    "id": "v31",
+    "question": "How does SweetViz generate automated HTML EDA reports showing missing values?",
+    "expected_video": "31",
+    "expected_window": [
+      30,
+      260
+    ],
+    "retrieved_sources": [
+      {
+        "number": "31",
+        "timestamp": "2m21s"
+      },
+      {
+        "number": "31",
+        "timestamp": "2m36s"
+      },
+      {
+        "number": "32",
+        "timestamp": "6m59s"
+      }
+    ],
+    "answer": "SweetViz creates a full HTML EDA report with just two lines of code.  \nYou first import the library and then call its `analyze` function on your DataFrame, followed by `show_html()` to write the report:\n\n```python\nimport sweetviz as sv\nsv.analyze(df).show_html()\n```\n\nWhen this is executed, SweetViz automatically generates a file named `sweetviz_report.html` in the notebook’s working directory (e.g., `notebook/colab/`). The HTML report includes a comprehensive overview of the data, and among the many sections it displays information about missing values for each column — highlighting where they occur without any extra coding on your part 【Video 31 @ 2m21s】. The same process is reiterated a few seconds later in the video, confirming that the report is created quickly even for large datasets and that the missing‑value details are part of the automatically generated output 【Video 31 @ 2m36s】.",
+    "is_empty": false,
+    "is_refusal": false,
+    "citations_emitted": [
+      [
+        "31",
+        "2m21s"
+      ],
+      [
+        "31",
+        "2m36s"
+      ]
+    ],
+    "citations_grounded": [
+      [
+        "31",
+        "2m21s"
+      ],
+      [
+        "31",
+        "2m36s"
+      ]
+    ],
+    "judge": {
+      "faithfulness": 5,
+      "correctness": 4,
+      "faithfulness_reason": "The answer accurately reflects the code snippets, file naming, and functionality described in Video 31. The claim about highlighting missing values is supported by the context's mention of 'missing values' as a feature analyzed and the general description of the report's contents, although the specific visual 'highlighting' detail is more explicitly described in the context for a different library (Dtale in Video 32), the core fact that SweetViz reports missing values is grounded in Video 31's list of features.",
+      "correctness_reason": "The answer correctly explains the installation/import and generation process using the two lines of code. It covers the generation of the HTML report and mentions missing values. It slightly misses the explicit mention of 'categorical/numerical features' as distinct key points in the reference, though it implies a comprehensive overview."
+    },
+    "latency": {
+      "retrieve_ms": 38,
+      "rerank_ms": 41,
+      "llm_ms": 7821,
+      "total_ms": 7912
+    }
+  },
+  {
+    "id": "v32",
+    "question": "How do you explore datasets and missing value heatmaps interactively in the browser with Dtale?",
+    "expected_video": "32",
+    "expected_window": [
+      60,
+      400
+    ],
+    "retrieved_sources": [
+      {
+        "number": "32",
+        "timestamp": "6m59s"
+      },
+      {
+        "number": "32",
+        "timestamp": "6m56s"
+      },
+      {
+        "number": "32",
+        "timestamp": "6m54s"
+      }
+    ],
+    "answer": "You can launch an interactive browser‑based EDA session with **Dtale** in just a few lines of code, and the UI will automatically draw a missing‑value heat‑map for you.\n\n1. **Load Dtale and show the DataFrame**  \n   ```python\n   import dtale\n   dtale.show(df)          # df is your pandas DataFrame\n   ```\n   This opens a new tab (or a new window) in your default browser where the whole dataset is displayed.\n\n2. **Explore the data** – In the Dtale UI you can:\n   * **Highlight missing values** – click the **“Highlight missing values”** button. Dtale scans every column, marks the cells that contain `NaN`/`null`, and shows a heat‑map‑style overlay so you can instantly see where the gaps are.  \n   * **View feature analysis** – the sidebar provides quick statistics, correlation matrices, and lets you set a correlation‑threshold to filter highly correlated features.  \n   * **Highlight outliers** – another button lets you automatically flag outlier rows in the selected columns.\n\nAll of these visual cues (missing‑value heat‑map, outlier highlights, correlation thresholds) are generated automatically without extra code.\n\n> **Reference:** Video 32, “Complete Automated EDA Using Dtale Library Using 3 Lines Of Code”, around **6 minutes 56 seconds** – the instructor demonstrates highlighting missing values and the interactive UI.",
+    "is_empty": false,
+    "is_refusal": false,
+    "citations_emitted": [],
+    "citations_grounded": [],
+    "judge": {
+      "faithfulness": 4,
+      "correctness": 4,
+      "faithfulness_reason": "The answer is largely grounded in the context, which mentions highlighting missing values, feature analysis, correlation thresholds, and outlier highlighting. However, the specific code snippet `dtale.show(df)` and the description of a 'heat-map-style overlay' are not explicitly present in the provided text snippets, representing minor extrapolation from general knowledge of the library.",
+      "correctness_reason": "The answer accurately addresses how to explore datasets and missing values interactively using Dtale, covering the key points of launching the browser UI, highlighting missing values, and using feature analysis/correlation tools as demonstrated in the reference video."
+    },
+    "latency": {
+      "retrieve_ms": 39,
+      "rerank_ms": 42,
+      "llm_ms": 8169,
+      "total_ms": 8261
+    }
+  },
+  {
+    "id": "v33",
+    "question": "What is the difference between R-squared and Adjusted R-squared?",
+    "expected_video": "33",
+    "expected_window": [
+      60,
+      720
+    ],
+    "retrieved_sources": [
+      {
+        "number": "33",
+        "timestamp": "10m48s"
+      },
+      {
+        "number": "33",
+        "timestamp": "9m18s"
+      },
+      {
+        "number": "33",
+        "timestamp": "11m40s"
+      }
+    ],
+    "answer": "**R‑squared vs. Adjusted R‑squared**\n\n| Aspect | R‑squared | Adjusted R‑squared |\n|--------|-----------|--------------------|\n| **What it measures** | The proportion of variance in the target that is explained by the model. | The same proportion **but corrected for the number of predictors** in the model. |\n| **Effect of adding a feature** | Always **increases or stays the same**, even if the new feature is irrelevant. | **Penalizes** the addition of unnecessary features; it can stay the same or **decrease** when a non‑important predictor is added. |\n| **Formula** | Not given explicitly in the video, but it is the basic \\(R^2 = 1 - \\frac{SS_{res}}{SS_{tot}}\\). | \\( \\displaystyle \\text{Adjusted }R^2 = 1 - \\frac{R^2 \\times (N-1)}{N-P-1} \\) where **N** = number of data points and **P** = number of independent features. (Video 33, 9 m 18 s) |\n| **Why it differs** | Ignores model complexity; more predictors automatically boost the score. | Incorporates **\\(N-P-1\\)** in the denominator, so the score **decreases** as the number of predictors grows unless the new predictor truly improves the fit. (Video 33, 10 m 48 s) |\n| **",
+    "is_empty": false,
+    "is_refusal": false,
+    "citations_emitted": [],
+    "citations_grounded": [],
+    "judge": {
+      "faithfulness": 4,
+      "correctness": 4,
+      "faithfulness_reason": "The answer is largely grounded in the retrieved context, which explicitly provides the formula for Adjusted R-squared and explains the penalty mechanism. However, the formula for standard R-squared ($1 - SS_{res}/SS_{tot}$) is not explicitly present in the provided text snippets (the context mentions 'sum of squared residuals' in the reference key points but the actual retrieved text focuses on the Adjusted formula and the N-P-1 denominator). The answer correctly notes this is 'not given explicitly in the video' but provides the standard definition, which is a minor extrapolation from general knowledge not strictly in the provided text snippets, though consistent with the topic.",
+      "correctness_reason": "The answer accurately addresses the question and covers the key points: it defines R-squared (conceptually) and explains that Adjusted R-squared penalizes the number of independent features (P). It correctly identifies the formula for Adjusted R-squared as provided in the context. It misses the explicit definition of R-squared from 'sum of squared residuals vs total' as a primary definition in the text, relying instead on the standard formula, but the core distinction regarding the penalty for features is clearly and correctly explained."
+    },
+    "latency": {
+      "retrieve_ms": 36,
+      "rerank_ms": 35,
+      "llm_ms": 10212,
+      "total_ms": 10293
+    }
+  },
+  {
+    "id": "v34",
+    "question": "How does boosting combine weak learners into a strong learner?",
+    "expected_video": "34",
+    "expected_window": [
+      260,
+      440
+    ],
+    "retrieved_sources": [
+      {
+        "number": "35",
+        "timestamp": "2m40s"
+      },
+      {
+        "number": "26",
+        "timestamp": "10m20s"
+      },
+      {
+        "number": "34",
+        "timestamp": "5m08s"
+      }
+    ],
+    "answer": "Boosting works by training a series of **weak learners** (typically very simple models such as a decision‑tree stump) one after another.  \n\n1. **First weak learner** is trained on the whole training set.  \n2. After it makes predictions, the **instances it gets wrong** are given more weight (or are passed on) so that the **next weak learner focuses on those hard‑to‑predict cases**.  \n3. This process is repeated, creating a **sequence of weak learners**, each trying to correct the mistakes of the previous ones.  \n\nWhen all the weak learners have been built, their predictions are **combined (e.g., by weighted voting)** to produce a final prediction. Because each learner contributes information about the errors of the earlier ones, the aggregated model behaves much better than any single weak learner—hence it becomes a **strong learner**.\n\n- This sequential training and combination of weak learners is described in **Video 26: “Ensemble Techniques‑Bagging Vs Boosting” (timestamp 10 m 20 s)**.  \n- The intuition of sending wrong predictions to the next decision tree and turning weak learners into a strong learner is also explained in **Video 34: “What Is Boosting Technique In Machine Learning” (timestamp 5 m 08 s)**.",
+    "is_empty": false,
+    "is_refusal": false,
+    "citations_emitted": [],
+    "citations_grounded": [],
+    "judge": {
+      "faithfulness": 4,
+      "correctness": 5,
+      "faithfulness_reason": "The answer is largely grounded in the context, which describes sequential training, focusing on wrong predictions, and combining weak learners into a strong one. However, the specific mention of 'weighted voting' is not explicitly stated in the provided text snippets, which only mention combining sequentially or generally discussing AdaBoost math later.",
+      "correctness_reason": "The answer accurately explains the boosting process: sequential training, focusing on previous errors, and combining weak learners into a strong learner. It covers all reference key points clearly."
+    },
+    "latency": {
+      "retrieve_ms": 40,
+      "rerank_ms": 33,
+      "llm_ms": 10005,
+      "total_ms": 10090
+    }
+  },
+  {
+    "id": "v35",
+    "question": "How does AdaBoost use decision tree stumps and update sample weights?",
+    "expected_video": "35",
+    "expected_window": [
+      540,
+      1120
+    ],
+    "retrieved_sources": [
+      {
+        "number": "35",
+        "timestamp": "11m29s"
+      },
+      {
+        "number": "26",
+        "timestamp": "2m01s"
+      },
+      {
+        "number": "35",
+        "timestamp": "9m59s"
+      }
+    ],
+    "answer": "AdaBoost builds a **decision‑tree stump** (a tree with just one split) on the training data, then measures how many records the stump gets wrong.  \n\n1. **Calculate the error of the stump** – count the mis‑predicted records and divide by the total number of records. In the example a single wrong record out of 7 gives an error \\(T_e = \\frac{1}{7}\\) (Video 35 @ 9:59).  \n\n2. **Compute the stump’s weight (its “performance”)** using the AdaBoost formula:  \n\n\\[\n\\alpha = \\frac{1}{2}\\ln\\!\\left(\\frac{1 - T_e}{T_e}\\right)\n\\]\n\n   Plugging \\(T_e = \\frac{1}{7}\\) gives \\(\\alpha = \\frac{1}{2}\\ln(6) \\approx 0.8\\) (Video 35 @ ",
+    "is_empty": false,
+    "is_refusal": false,
+    "citations_emitted": [],
+    "citations_grounded": [],
+    "judge": {
+      "faithfulness": 4,
+      "correctness": 3,
+      "faithfulness_reason": "The factual claims regarding the error calculation and the alpha formula are fully supported by the retrieved context. However, the definition of a decision tree stump as 'a tree with just one split' is not explicitly stated in the provided text snippets, representing a minor extrapolation from general knowledge.",
+      "correctness_reason": "The answer correctly explains training stumps and identifying misclassified records. However, it fails to explicitly explain the mechanism of 'adjusting sample weights sequentially' (i.e., increasing weights for misclassified points), which is a key point in the reference. It only calculates the weight of the classifier (alpha), not the update to sample weights."
+    },
+    "latency": {
+      "retrieve_ms": 41,
+      "rerank_ms": 80,
+      "llm_ms": 8168,
+      "total_ms": 8300
+    }
+  },
+  {
+    "id": "v36",
+    "question": "How does Gradient Boosting start with a base average model and handle overfitting?",
+    "expected_video": "36",
+    "expected_window": [
+      120,
+      600
+    ],
+    "retrieved_sources": [
+      {
+        "number": "36",
+        "timestamp": "16m29s"
+      },
+      {
+        "number": "36",
+        "timestamp": "5m04s"
+      },
+      {
+        "number": "36",
+        "timestamp": "17m43s"
+      }
+    ],
+    "answer": "Gradient Boosting begins by fitting a very simple “base” model – essentially the average (or overall mean) of the target values. In the video you can see this described when Krish says the base‑model output is **75k** before any trees are added【Video 36 | 5m04s】.  \n\nAfter this base model, the algorithm adds decision‑tree learners **sequentially**. Each new tree is trained on the **residuals** (the errors) of the current combined model, so that the next tree focuses on what the previous ones got wrong【Video 36 | 5m04s】.\n\nTo keep the model from over‑fitting as more trees are added, Gradient Boosting uses a **learning‑rate (α)** that scales the contribution of each tree.  \n- α is a value between 0 and 1 (e.g., 0.001, 0.1) and by default Scikit‑Learn uses 0.001【Video 36 | 16m29s】.  \n- By shrinking each tree’s impact, the residuals decrease more gradually, which reduces the risk of the model fitting noise in the data【Video 36 | 17m43s】.\n\nSo, the process is:  \n\n1. **Start with the base average model** (the overall mean).  \n2. **Iteratively add decision‑tree weak learners** trained on the current residuals.  \n3. **Apply a learning‑rate (α)**",
+    "is_empty": false,
+    "is_refusal": false,
+    "citations_emitted": [
+      [
+        "36",
+        "5m04s"
+      ],
+      [
+        "36",
+        "16m29s"
+      ],
+      [
+        "36",
+        "17m43s"
+      ]
+    ],
+    "citations_grounded": [
+      [
+        "36",
+        "5m04s"
+      ],
+      [
+        "36",
+        "16m29s"
+      ],
+      [
+        "36",
+        "17m43s"
+      ]
+    ],
+    "judge": {
+      "faithfulness": 5,
+      "correctness": 5,
+      "faithfulness_reason": "All claims are directly supported by the retrieved context, including the 75k base model, sequential decision trees, residual fitting, and the use of learning rate alpha (0.001 default in SkLearn) to manage overfitting.",
+      "correctness_reason": "The answer accurately addresses the question by covering the base average model, the sequential fitting of residuals, and the mechanism for handling overfitting (learning rate), aligning perfectly with the reference key points."
+    },
+    "latency": {
+      "retrieve_ms": 36,
+      "rerank_ms": 36,
+      "llm_ms": 7174,
+      "total_ms": 7258
+    }
+  },
+  {
+    "id": "v37",
+    "question": "How do the elbow method in K-Means and dendrograms in hierarchical clustering work?",
+    "expected_video": "37",
+    "expected_window": [
+      1150,
+      3000
+    ],
+    "retrieved_sources": [
+      {
+        "number": "37",
+        "timestamp": "47m50s"
+      },
+      {
+        "number": "37",
+        "timestamp": "32m45s"
+      },
+      {
+        "number": "37",
+        "timestamp": "7m19s"
+      }
+    ],
+    "answer": "",
+    "is_empty": true,
+    "is_refusal": false,
+    "citations_emitted": [],
+    "citations_grounded": [],
+    "judge": {
+      "faithfulness": null,
+      "correctness": null,
+      "faithfulness_reason": "empty_or_refusal",
+      "correctness_reason": ""
+    },
+    "latency": {
+      "retrieve_ms": 35,
+      "rerank_ms": 50,
+      "llm_ms": 6579,
+      "total_ms": 6675
+    }
+  },
+  {
+    "id": "v38",
+    "question": "How does Isolation Forest detect anomalies and what does the contamination parameter do?",
+    "expected_video": "38",
+    "expected_window": [
+      240,
+      1080
+    ],
+    "retrieved_sources": [
+      {
+        "number": "38",
+        "timestamp": "3m32s"
+      },
+      {
+        "number": "38",
+        "timestamp": "13m52s"
+      },
+      {
+        "number": "38",
+        "timestamp": "4m34s"
+      }
+    ],
+    "answer": "Isolation Forest works by building many **isolation trees** (a variant of decision trees). For each tree the algorithm randomly selects a feature (e.g., F1, F2, F3) and recursively splits the data until every observation ends up in its own leaf node. Points that are isolated with **few splits** (i.e., they appear in shallow leaves) are considered anomalous because they are far from the bulk of the data. This process is illustrated in the video where Krish draws F1 vs. F2, shows separate clusters and a distant point, and explains that the forest creates many such trees to isolate each point [Video 38, 4m34s].\n\nThe **contamination** parameter sets the expected proportion of outliers in the dataset. It acts as a threshold: after the isolation scores are computed, any point whose score falls above the contamination‑based cutoff is labeled an outlier. In the code walkthrough Krish mentions that “the value of contamination is a threshold value… if I keep point 2 then anything greater than point 2 will be an outlier” [Video 38, 13m52s].",
+    "is_empty": false,
+    "is_refusal": false,
+    "citations_emitted": [
+      [
+        "38",
+        "4m34s"
+      ],
+      [
+        "38",
+        "13m52s"
+      ]
+    ],
+    "citations_grounded": [
+      [
+        "38",
+        "4m34s"
+      ],
+      [
+        "38",
+        "13m52s"
+      ]
+    ],
+    "judge": {
+      "faithfulness": 4,
+      "correctness": 5,
+      "faithfulness_reason": "The answer is largely grounded in the context. It correctly cites the recursive splitting of random features and the contamination threshold. However, the specific claim that points isolated with 'few splits' are anomalous is a standard definition of Isolation Forest but is not explicitly stated in the provided text snippets (which only mention splitting until single nodes and using contamination as a threshold). This is a minor extrapolation of standard knowledge not strictly in the text.",
+      "correctness_reason": "The answer accurately explains the mechanism of Isolation Forest (recursive random splitting to isolate outliers) and correctly defines the contamination parameter as specifying the proportion/threshold for outliers, covering all reference key points clearly."
+    },
+    "latency": {
+      "retrieve_ms": 40,
+      "rerank_ms": 51,
+      "llm_ms": 9090,
+      "total_ms": 9193
+    }
+  }
+]

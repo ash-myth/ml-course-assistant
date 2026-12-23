@@ -1,0 +1,74 @@
+{
+  "status": "completed",
+  "keyframe_source": "youtube_storyboard_sb0_320x180_scene_change",
+  "siglip_model": "google/siglip-base-patch16-224",
+  "text_encoder": "D:\\rag-project\\models\\multilingual-e5-small-ft",
+  "n_lectures": 12,
+  "lectures": [
+    "3b_01",
+    "3b_02",
+    "kn_02",
+    "kn_04",
+    "kn_05",
+    "kn_08",
+    "kn_13",
+    "kn_14",
+    "kn_15",
+    "kn_17",
+    "kn_18",
+    "kn_36"
+  ],
+  "n_keyframes": 303,
+  "avg_ocr_chars": 59.1,
+  "pct_keyframes_with_ocr": 78.2,
+  "results": [
+    {
+      "modality": "transcript_only_ft_e5",
+      "n": 20,
+      "hit@1": 0.65,
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "mrr@10": 0.8
+    },
+    {
+      "modality": "ocr_only_tesseract",
+      "n": 20,
+      "hit@1": 0.25,
+      "hit@3": 0.4,
+      "hit@5": 0.5,
+      "mrr@10": 0.3796
+    },
+    {
+      "modality": "visual_only_siglip",
+      "n": 20,
+      "hit@1": 0.25,
+      "hit@3": 0.6,
+      "hit@5": 0.85,
+      "mrr@10": 0.4742
+    },
+    {
+      "modality": "multimodal_rrf_transcript_siglip",
+      "n": 20,
+      "hit@1": 0.7,
+      "hit@3": 0.9,
+      "hit@5": 1.0,
+      "mrr@10": 0.825
+    },
+    {
+      "modality": "multimodal_rrf_tr_ocr_siglip",
+      "n": 20,
+      "hit@1": 0.75,
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "mrr@10": 0.8583
+    },
+    {
+      "modality": "multimodal_weighted_tr_ocr_siglip",
+      "n": 20,
+      "hit@1": 0.75,
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "mrr@10": 0.8667
+    }
+  ]
+}

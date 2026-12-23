@@ -1,0 +1,14 @@
+{
+  "id": "ashmitchatterjee/ml-lecture-rag-bge-m3-bench",
+  "title": "ML Lecture RAG BGE M3 Bench",
+  "code_file": "run_bge_m3.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_tpu": false,
+  "enable_internet": true,
+  "dataset_sources": ["ashmitchatterjee/ml-lecture-rag-private-corpus-v2"],
+  "competition_sources": [],
+  "kernel_sources": []
+}
