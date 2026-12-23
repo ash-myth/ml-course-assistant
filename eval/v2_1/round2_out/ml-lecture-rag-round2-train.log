@@ -1,0 +1,80 @@
+[{"stream_name":"stdout","time":51.58759368,"data":"Device: cuda Tesla T4\n"}
+,{"stream_name":"stdout","time":51.887719452,"data":"Dataset root: /kaggle/input/datasets/ashmitchatta/ml-lecture-rag-private-corpus-v21\n"}
+,{"stream_name":"stdout","time":52.216811745,"data":"Chunks=7646 | TrainQ=300 | ValQ=81 | TestQ=603 | TrainChunks=2717\n"}
+,{"stream_name":"stdout","time":52.216907677,"data":"\n"}
+,{"stream_name":"stdout","time":52.216924638,"data":"=== 1. Loading Teacher (ash-myth/multilingual-e5-small-ml-lecture-rag) ===\n"}
+,{"stream_name":"stderr","time":52.7463671,"data":"Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.\n"}
+,{"stream_name":"stderr","time":78.661455719,"data":"\rLoading weights:   0%|          | 0/199 [00:00\u003c?, ?it/s]\rLoading weights: 100%|██████████| 199/199 [00:00\u003c00:00, 2627.75it/s]\n"}
+,{"stream_name":"stdout","time":102.398561014,"data":"Teacher 12L (test v2.1): {'n': 603, 'strict_hit@3': 0.5058, 'strict_mrr@10': 0.4111, 'ml_hit@1': 0.5124, 'ml_hit@3': 0.7048, 'ml_mrr@10': 0.6256}\n"}
+,{"stream_name":"stdout","time":118.408588374,"data":"Mined 2079 hard-negative CE pairs strictly from train split (v2.1).\n"}
+,{"stream_name":"stdout","time":118.408630921,"data":"\n"}
+,{"stream_name":"stdout","time":118.40868912,"data":"=== 2. Same-Architecture 6-Layer Student Distillation (from Teacher 12L!) ===\n"}
+,{"stream_name":"stdout","time":119.825872662,"data":"Teacher params: 117.7M (12L) -\u003e Student params: 107.0M (6L)\n"}
+,{"stream_name":"stdout","time":134.58018443,"data":"  Distill epoch 1/4 | loss=0.0929\n"}
+,{"stream_name":"stdout","time":141.833222227,"data":"  Distill epoch 2/4 | loss=0.0628\n"}
+,{"stream_name":"stdout","time":149.117516888,"data":"  Distill epoch 3/4 | loss=0.0576\n"}
+,{"stream_name":"stdout","time":156.427747385,"data":"  Distill epoch 4/4 | loss=0.0558\n"}
+,{"stream_name":"stdout","time":163.90642746,"data":"Student 6L distilled (test v2.1): {'n': 603, 'strict_hit@3': 0.4527, 'strict_mrr@10': 0.3494, 'ml_hit@1': 0.4046, 'ml_hit@3': 0.6385, 'ml_mrr@10': 0.5333}\n"}
+,{"stream_name":"stderr","time":164.404587978,"data":"\rWriting model shards:   0%|          | 0/1 [00:00\u003c?, ?it/s]\rWriting model shards: 100%|██████████| 1/1 [00:00\u003c00:00,  2.04it/s]\rWriting model shards: 100%|██████████| 1/1 [00:00\u003c00:00,  2.04it/s]\n"}
+,{"stream_name":"stdout","time":164.477338651,"data":"\n"}
+,{"stream_name":"stdout","time":164.477368041,"data":"=== 3. Scaled Cross-Encoder Reranker Fine-Tuning (val-checkpoint selection) ===\n"}
+,{"stream_name":"stderr","time":171.411389467,"data":"\rLoading weights:   0%|          | 0/201 [00:00\u003c?, ?it/s]\rLoading weights: 100%|██████████| 201/201 [00:00\u003c00:00, 2554.71it/s]\n"}
+,{"stream_name":"stdout","time":209.282992135,"data":"Base mmarco CE (val): {'n': 81, 'strict_hit@3': 0.6173, 'strict_mrr@10': 0.5553, 'ml_hit@3': 0.8272, 'ml_mrr@10': 0.7669} | (test): {'n': 603, 'strict_hit@3': 0.4959, 'strict_mrr@10': 0.4136, 'ml_hit@3': 0.7131, 'ml_mrr@10': 0.6335}\n"}
+,{"stream_name":"stderr","time":209.805812288,"data":"\rWriting model shards:   0%|          | 0/1 [00:00\u003c?, ?it/s]\rWriting model shards: 100%|██████████| 1/1 [00:00\u003c00:00,  1.95it/s]\rWriting model shards: 100%|██████████| 1/1 [00:00\u003c00:00,  1.95it/s]\n"}
+,{"stream_name":"stderr","time":210.012374599,"data":"Currently using DataParallel (DP) for multi-gpu training, while DistributedDataParallel (DDP) is recommended for faster training. See https://sbert.net/docs/sentence_transformer/training/distributed.html for more information.\n"}
+,{"stream_name":"stderr","time":210.414542794,"data":"Traceback (most recent call last):\n"}
+,{"stream_name":"stderr","time":210.416090684,"data":"  File \"/kaggle/src/script.py\", line 291, in \u003cmodule\u003e\n"}
+,{"stream_name":"stderr","time":210.41610901,"data":"    ce_base.fit(\n"}
+,{"stream_name":"stderr","time":210.416113975,"data":"    ~~~~~~~~~~~^\n"}
+,{"stream_name":"stderr","time":210.416118021,"data":"        train_dataloader=ce_loader,\n"}
+,{"stream_name":"stderr","time":210.416121845,"data":"        ^^^^^^^^^^^^^^^^^^^^^^^^^^^\n"}
+,{"stream_name":"stderr","time":210.416126246,"data":"    ...\u003c4 lines\u003e...\n"}
+,{"stream_name":"stderr","time":210.416130737,"data":"        show_progress_bar=False,\n"}
+,{"stream_name":"stderr","time":210.41613526,"data":"        ^^^^^^^^^^^^^^^^^^^^^^^^\n"}
+,{"stream_name":"stderr","time":210.416139469,"data":"    )\n"}
+,{"stream_name":"stderr","time":210.416143639,"data":"    ^\n"}
+,{"stream_name":"stderr","time":210.416148676,"data":"  File \"/usr/local/lib/python3.13/dist-packages/sentence_transformers/cross_encoder/fit_mixin.py\", line 369, in fit\n"}
+,{"stream_name":"stderr","time":210.416153254,"data":"    trainer.train()\n"}
+,{"stream_name":"stderr","time":210.416157616,"data":"    ~~~~~~~~~~~~~^^\n"}
+,{"stream_name":"stderr","time":210.416195662,"data":"  File \"/usr/local/lib/python3.13/dist-packages/transformers/trainer.py\", line 1559, in train\n"}
+,{"stream_name":"stderr","time":210.416203692,"data":"    return inner_training_loop(\n"}
+,{"stream_name":"stderr","time":210.416208291,"data":"        args=args,\n"}
+,{"stream_name":"stderr","time":210.416212494,"data":"    ...\u003c2 lines\u003e...\n"}
+,{"stream_name":"stderr","time":210.416217071,"data":"        ignore_keys_for_eval=ignore_keys_for_eval,\n"}
+,{"stream_name":"stderr","time":210.416221059,"data":"    )\n"}
+,{"stream_name":"stderr","time":210.416256769,"data":"  File \"/usr/local/lib/python3.13/dist-packages/transformers/trainer.py\", line 1643, in _inner_training_loop\n"}
+,{"stream_name":"stderr","time":210.416261492,"data":"    self._run_epoch(\n"}
+,{"stream_name":"stderr","time":210.416265923,"data":"    ~~~~~~~~~~~~~~~^\n"}
+,{"stream_name":"stderr","time":210.416270382,"data":"        model=model,\n"}
+,{"stream_name":"stderr","time":210.416274147,"data":"        ^^^^^^^^^^^^\n"}
+,{"stream_name":"stderr","time":210.416278467,"data":"    ...\u003c9 lines\u003e...\n"}
+,{"stream_name":"stderr","time":210.416283252,"data":"        steps_trained_in_current_epoch=steps_trained_in_current_epoch,\n"}
+,{"stream_name":"stderr","time":210.416287351,"data":"        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n"}
+,{"stream_name":"stderr","time":210.416292365,"data":"    )\n"}
+,{"stream_name":"stderr","time":210.41629617,"data":"    ^\n"}
+,{"stream_name":"stderr","time":210.416303609,"data":"  File \"/usr/local/lib/python3.13/dist-packages/transformers/trainer.py\", line 1889, in _run_epoch\n"}
+,{"stream_name":"stderr","time":210.416308607,"data":"    tr_loss_step = self.training_step(model, inputs, num_items_in_batch)\n"}
+,{"stream_name":"stderr","time":210.416349847,"data":"  File \"/usr/local/lib/python3.13/dist-packages/transformers/trainer.py\", line 2062, in training_step\n"}
+,{"stream_name":"stderr","time":210.416357041,"data":"    loss = self.compute_loss(model, inputs, num_items_in_batch=num_items_in_batch)\n"}
+,{"stream_name":"stderr","time":210.416361214,"data":"  File \"/usr/local/lib/python3.13/dist-packages/sentence_transformers/cross_encoder/trainer.py\", line 207, in compute_loss\n"}
+,{"stream_name":"stderr","time":210.416365843,"data":"    loss = loss_fn(features, labels, prompt=prompt, task=task)\n"}
+,{"stream_name":"stderr","time":210.416476937,"data":"  File \"/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py\", line 1779, in _wrapped_call_impl\n"}
+,{"stream_name":"stderr","time":210.416486434,"data":"    return self._call_impl(*args, **kwargs)\n"}
+,{"stream_name":"stderr","time":210.416491092,"data":"           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^\n"}
+,{"stream_name":"stderr","time":210.416495656,"data":"  File \"/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py\", line 1790, in _call_impl\n"}
+,{"stream_name":"stderr","time":210.416500448,"data":"    return forward_call(*args, **kwargs)\n"}
+,{"stream_name":"stderr","time":210.416560552,"data":"  File \"/usr/local/lib/python3.13/dist-packages/sentence_transformers/cross_encoder/losses/binary_cross_entropy.py\", line 103, in forward\n"}
+,{"stream_name":"stderr","time":210.416566662,"data":"    inputs = batch_to_device(inputs, self.model.device)\n"}
+,{"stream_name":"stderr","time":210.416571427,"data":"                                     ^^^^^^^^^^^^^^^^^\n"}
+,{"stream_name":"stderr","time":210.416982415,"data":"  File \"/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py\", line 1968, in __getattr__\n"}
+,{"stream_name":"stderr","time":210.417002424,"data":"    raise AttributeError(\n"}
+,{"stream_name":"stderr","time":210.417008676,"data":"        f\"'{type(self).__name__}' object has no attribute '{name}'\"\n"}
+,{"stream_name":"stderr","time":210.417017211,"data":"    )\n"}
+,{"stream_name":"stderr","time":210.417019783,"data":"AttributeError: 'DataParallel' object has no attribute 'device'\n"}
+,{"stream_name":"stderr","time":217.76064112,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":217.760672117,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":218.00803144,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":218.008058234,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":218.778766351,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":219.901865016,"data":"[NbConvertApp] Writing 353215 bytes to __results__.html\n"}
+]

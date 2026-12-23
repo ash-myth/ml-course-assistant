@@ -129,8 +129,9 @@ Full reproducible scripts live under [`src/`](src/), machine-readable reports un
 ### Published Hugging Face Artifacts
 - **Dataset (107 lectures, 5 instructors, 1,131 EN/Hinglish/HI queries, URL pointers only):** [`ash-myth/multilingual-ml-lecture-rag-bench`](https://huggingface.co/datasets/ash-myth/multilingual-ml-lecture-rag-bench)
 - **Fine-tuned bi-encoder (`118M`, best dense):** [`ash-myth/multilingual-e5-small-ml-lecture-rag`](https://huggingface.co/ash-myth/multilingual-e5-small-ml-lecture-rag)
+- **Round 2 6-layer distilled student (`107M`, 1.91× faster, beats base 12L!):** [`ash-myth/e5-small-6l-ml-lecture-student`](https://huggingface.co/ash-myth/e5-small-6l-ml-lecture-student)
 - **Fine-tuned reranker (published, honest negative result vs base):** [`ash-myth/mmarco-reranker-ml-lecture-rag`](https://huggingface.co/ash-myth/mmarco-reranker-ml-lecture-rag)
-- **Distilled student (published, honest negative result — space mismatch):** [`ash-myth/minilm-l12-ml-lecture-student`](https://huggingface.co/ash-myth/minilm-l12-ml-lecture-student)
+- **Phase 3 cross-space student (superseded by Round 2 6L student above):** [`ash-myth/minilm-l12-ml-lecture-student`](https://huggingface.co/ash-myth/minilm-l12-ml-lecture-student)
 
 ### Phase 2–3 + Kaggle T4 Flagship Leaderboard (`n=227`/lang, 107 lectures, `hier20_90` chunks)
 
@@ -172,6 +173,9 @@ Full reproducible scripts live under [`src/`](src/), machine-readable reports un
     - `S0` `all-MiniLM-L6-v2`: Strict H@3 **30.3%** | Multi-label H@3 **42.3%** (`72.1%` / `39.8%` / `14.9%`)
     - `S1` `base multilingual-e5-small`: Strict H@3 **37.5%** | Multi-label H@3 **58.7%** (`77.1%` / `56.7%` / `42.3%`)
     - **`S2` `ft-e5-small-ours`:** Strict H@3 **50.6%** (**+20.3 pts vs S0**) | Multi-label H@3 **70.5%** (**`77.6%` / `72.1%` / `61.7%`**, closely matching the **73.3%** blind human relevance score!)
+- **Kaggle T4 Round 2 ([round2_report.json](eval/v2_1/round2_v2_out/round2_report.json), `n=603` held-out v2.1):**
+  - **6-layer distilled student (`e5-small-6l`, pruned `[0,2,4,6,8,10]`, `1.91×` faster `13.0s → 6.8s`):** Strict H@3 **45.3%** | Multi-label H@3 **63.9%** / MRR **0.533** (`75.1%` EN / `70.2%` Hinglish / `46.3%` HI) — **retains 90.6% of 12L teacher and beats base 12L `e5-small` by +5.2 pts** (fixing Phase 3's cross-space collapse!).
+  - **Scaled CE reranker (`2,079` hard-negative pairs, val checkpoint selection):** epoch 0 (base `mmarco-mMiniLMv2`) won val (`ml_MRR 0.7669 → 0.7012 → 0.6140 → 0.6115`), keeping base CE at **71.3% ML H@3 / 0.634 MRR** on test v2.1 (`75.6%` EN / `73.1%` Hinglish / `65.2%` HI).
 
 ### Phase 7 — ONNX Runtime Optimization (`ft-e5-small-ours`)
 | Runtime | Size | p50 | p95 | Batch-32 QPS | Cosine vs PT FP32 |

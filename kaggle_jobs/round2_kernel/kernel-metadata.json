@@ -1,0 +1,14 @@
+{
+  "id": "ashmitchatta/ml-lecture-rag-round2-train",
+  "title": "ML Lecture RAG Round2 Train",
+  "code_file": "train_round2.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_tpu": false,
+  "enable_internet": true,
+  "dataset_sources": ["ashmitchatta/ml-lecture-rag-private-corpus-v21"],
+  "competition_sources": [],
+  "kernel_sources": []
+}
