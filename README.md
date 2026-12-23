@@ -31,13 +31,13 @@ Whisper medium          ← transcribes + translates Hindi → English
 Timestamped Chunks      ← 17,619 chunks across 38 videos
       │
       ▼
-all-MiniLM-L6-v2        ← sentence embeddings (384D)
+ft-e5-small-ours        ← ash-myth/multilingual-e5-small-ml-lecture-rag (384D)
       │
       ▼
-FAISS IndexFlatIP       ← vector store, cosine similarity search
+FAISS + Script-Gated    ← BM25 RRF for Latin (EN/Hinglish); pure dense for Devanagari
       │
       ▼
-CrossEncoder reranker   ← ms-marco-MiniLM-L-6-v2, top-10 → top-3
+CrossEncoder reranker   ← mmarco-mMiniLMv2-L12-H384-v1, top-10 → top-3
       │
       ▼
 Context expansion       ← ±30s window around each retrieved chunk
@@ -116,6 +116,14 @@ python eval/run_benchmark.py                                 # Retrieval + raw m
 python eval/run_benchmark.py --with-translate --with-llm     # Full benchmark (requires GROQ_API_KEY)
 ```
 
+### Live Production Upgrade (Before → After, `n=38` native queries, ZERO translation LLM)
+
+| Query Language | Old Prod (`all-MiniLM` + `ms-marco`) | **New Prod (`ft-e5-small` + script-gated BM25 RRF + `mmarco-mMiniLMv2`)** | Gain |
+|---|---:|---:|---:|
+| **English** | 81.6% Hit@3 | **84.2% Hit@3** (MRR@3 0.605) | **+2.6 pts** |
+| **Hinglish** (Romanized) | 68.4% Hit@3 | **86.8% Hit@3** (MRR@3 0.662) | **+18.4 pts** |
+| **Hindi** (Devanagari) | 5.3% Hit@3 | **78.9% Hit@3** (Hit@1 **57.9%**, MRR@3 **0.671**) | **+73.6 pts (15×)** |
+
 ### Known Findings & Next Improvements
 - **CI alignment:** `eval/eval.py` still runs `k=20` on 20 legacy queries, whereas production defaults to `k=10`.
 - **Script-gated BM25:** Adding BM25 RRF uniformly across scripts hurt overall multilingual Hit@3 (`-7.9 pts`, `p=3.3e-7`), proving BM25 should be gated to Latin/English/Hinglish queries only.
@@ -192,9 +200,9 @@ Full reproducible scripts live under [`src/`](src/), machine-readable reports un
 | Layer | Technology |
 |---|---|
 | Transcription | OpenAI Whisper (medium) |
-| Embeddings | sentence-transformers/all-MiniLM-L6-v2 |
-| Vector Store | FAISS (IndexFlatIP) |
-| Reranker | cross-encoder/ms-marco-MiniLM-L-6-v2 |
+| Embeddings | `ash-myth/multilingual-e5-small-ml-lecture-rag` (384D, fine-tuned) |
+| Vector Store + Lexical | FAISS (`IndexFlatIP`) + script-gated BM25 (`rank-bm25`, RRF) |
+| Reranker | `cross-encoder/mmarco-mMiniLMv2-L12-H384-v1` |
 | LLM | Groq API — openai/gpt-oss-20b |
 | API | FastAPI + Uvicorn |
 | Tracing | LangSmith |

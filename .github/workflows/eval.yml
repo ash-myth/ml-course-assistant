@@ -11,7 +11,7 @@ jobs:
       with:
         python-version: "3.11"
     - name: Install deps
-      run: pip install sentence-transformers faiss-cpu pandas numpy
+      run: pip install sentence-transformers faiss-cpu rank-bm25 pandas numpy python-dotenv groq
     - name: Compile check
       run: python -m py_compile answer.py app.py retrieve.py rerank.py src/phase5_generation.py
     - name: Run eval
