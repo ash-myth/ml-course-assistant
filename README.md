@@ -1,5 +1,5 @@
 ---
-title: Krish Naik ML Course RAG
+title: Multilingual ML Lecture RAG
 emoji: 🤖
 colorFrom: blue
 colorTo: purple
@@ -8,11 +8,12 @@ app_port: 7860
 pinned: false
 ---
 
-# Hindi ML Course Teaching Assistant
+# Multilingual ML & STEM Lecture Assistant
 
-A cross-lingual RAG system built over 38 Hindi machine learning lectures by Krish Naik. Ask questions in English, get answers grounded in Hindi video content — with exact video and timestamp citations.
+A cross-lingual RAG system indexing **107 ML & STEM lectures across 5 instructors** (`34,228` segments: Krish Naik 38, MIT OCW 30, StatQuest 25, 3Blue1Brown 10, CampusX 4). Ask questions in **English, Hinglish, or Devanagari Hindi** and get grounded answers with verified inline video and timestamp citations.
 
-Most RAG projects are PDF-to-chatbot wrappers. This one works with audio/video: transcribing Hindi lectures with Whisper, chunking with timestamps, building semantic search over spoken content, and serving it through a production-grade API with MLOps instrumentation.
+- **Live Space backing store:** All 107 lectures (`chunks_v2.pkl` + `faiss_v2.index`) are loaded at startup from a **private Hugging Face Dataset** via `CORPUS_DATASET_REPO` + `HF_TOKEN`, keeping raw third-party transcripts off public GitHub.
+- **Public GitHub CI baseline:** Retains the original 38-lecture Krish Naik `chunks.pkl` + `faiss.index` so automated `eval/eval.py` checks run cleanly in GitHub Actions.
 
 **Frontend:** [ash-myth.github.io/ml-course-assistant](https://ash-myth.github.io/ml-course-assistant)  
 **API:** [ash-myth-rag-project.hf.space](https://ash-myth-rag-project.hf.space)
@@ -22,31 +23,28 @@ Most RAG projects are PDF-to-chatbot wrappers. This one works with audio/video: 
 ## Architecture
 
 ```
-Hindi Audio (MP3)
+Multi-Source Lectures (Audio + Captions + MIT OCW)
       │
       ▼
-Whisper medium          ← transcribes + translates Hindi → English
-      │
-      ▼
-Timestamped Chunks      ← 17,619 chunks across 38 videos
-      │
+Timestamped Segments    ← 34,228 segments across 107 lectures (5 instructors)
+      │                    (Whisper medium for 38 Hindi lectures; captions/transcripts for +69)
       ▼
 ft-e5-small-ours        ← ash-myth/multilingual-e5-small-ml-lecture-rag (384D)
       │
       ▼
 FAISS + Script-Gated    ← BM25 RRF for Latin (EN/Hinglish); pure dense for Devanagari
+      │                    (+ optional instructor filter & /corpus summary endpoint)
+      ▼
+CrossEncoder reranker   ← mmarco-mMiniLMv2-L12-H384-v1, top-k → top-3
       │
       ▼
-CrossEncoder reranker   ← mmarco-mMiniLMv2-L12-H384-v1, top-10 → top-3
+Context expansion       ← ±30s window keyed by lecture_id (+ timestamped YouTube URL)
       │
       ▼
-Context expansion       ← ±30s window around each retrieved chunk
+Groq (gpt-oss-20b)      ← grounded answer + verbatim [Video X | MMmSSs] check
       │
       ▼
-Groq (gpt-oss-20b)      ← generates answer with video + timestamp citations
-      │
-      ▼
-FastAPI + LangSmith     ← REST API with tracing and latency metrics
+FastAPI + LangSmith     ← REST API with tracing, /corpus, and /metrics
 ```
 
 ---

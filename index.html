@@ -702,6 +702,16 @@
     color: var(--text);
     white-space: nowrap;
   }
+  .source-inst {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text-3);
+    border: 1px solid var(--line);
+    border-radius: var(--r-xs);
+    padding: 1px 6px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
   .source-title {
     font-size: 12px;
     color: var(--text-2);
@@ -807,6 +817,7 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
+    margin-right: auto;
   }
   .script-indicator.devanagari { color: var(--accent); }
 
@@ -817,7 +828,6 @@
     font-family: var(--mono);
     font-size: 11px;
     color: var(--text-3);
-    margin-left: auto;
   }
   .k-select {
     background: var(--raised);
@@ -1221,8 +1231,10 @@
     .composer-wrap { padding: 10px 14px 14px; width: 100%; }
     .composer-box { padding: 10px 10px 8px 12px; width: 100%; }
     .composer-bar { gap: 6px; }
-    .script-indicator { width: 100%; font-size: 11px; margin-bottom: 2px; }
-    .k-control { margin-left: 0; margin-right: auto; }
+    .script-indicator { width: 100%; font-size: 11px; margin-bottom: 2px; margin-right: 0; }
+    .k-control { margin-left: 0; margin-right: 0; }
+    .k-control label { display: none; }
+    .composer-bar #clear-btn { margin-left: auto; }
     .view-scroll { padding: 18px 14px 48px; }
     .empty { padding: 8px 0 16px; gap: 16px; }
     .empty-head h1 { font-size: 24px; }
@@ -1285,8 +1297,8 @@
     <aside class="ask-rail" aria-label="Corpus summary and quick queries">
       <div class="rail-group">
         <div class="rail-label">Live index</div>
-        <div class="rail-kv"><span>Lectures</span><span class="mono">38 (Krish Naik)</span></div>
-        <div class="rail-kv"><span>Chunks</span><span class="mono">17,619</span></div>
+        <div class="rail-kv"><span>Lectures</span><span class="mono" id="rail-lectures">107 (5 instructors)</span></div>
+        <div class="rail-kv"><span>Segments</span><span class="mono" id="rail-chunks">34,228</span></div>
         <div class="rail-kv"><span>Embedder</span><span class="mono">ft-e5-small</span></div>
         <div class="rail-kv"><span>Reranker</span><span class="mono">mmarco-L12</span></div>
         <div class="rail-kv"><span>Lexical gate</span><span class="mono">Latin only</span></div>
@@ -1344,8 +1356,8 @@
         <div class="chat-inner" id="chat">
           <div class="empty" id="empty-state">
             <div class="empty-head">
-              <h1>Ask across 38 ML lectures</h1>
-              <p>Query Hindi machine learning lectures in English, Hinglish, or Devanagari Hindi. Every answer links to timestamped video segments and checks each citation verbatim against the retrieved context.</p>
+              <h1 id="hero-title">Ask across 107 ML &amp; STEM lectures</h1>
+              <p>Query 5 instructors (Krish Naik, StatQuest, 3Blue1Brown, CampusX, MIT OCW) in English, Hinglish, or Devanagari Hindi. Every answer links to timestamped video segments and checks citations verbatim against retrieved context.</p>
             </div>
 
             <div class="empty-metrics">
@@ -1386,6 +1398,17 @@
             <textarea id="question" rows="1" placeholder="Ask about regression, SVM, decision trees, or paste a Hindi query"></textarea>
             <div class="composer-bar">
               <span class="script-indicator" id="script-indicator">Latin script → BM25 + Dense RRF</span>
+              <div class="k-control">
+                <label for="instructor-select">Instructor</label>
+                <select id="instructor-select" class="k-select" aria-label="Filter by instructor">
+                  <option value="all" selected>All (5)</option>
+                  <option value="Krish Naik">Krish Naik</option>
+                  <option value="StatQuest">StatQuest</option>
+                  <option value="3Blue1Brown">3Blue1Brown</option>
+                  <option value="CampusX">CampusX</option>
+                  <option value="MIT OCW">MIT OCW</option>
+                </select>
+              </div>
               <div class="k-control">
                 <label for="k-select">Top k</label>
                 <select id="k-select" class="k-select">
@@ -1637,7 +1660,7 @@
       </div>
 
       <div class="callout" style="margin-bottom:24px;">
-        <strong>Scope note:</strong> The live Hugging Face Space (<span class="mono">cpu-basic</span>) indexes <strong>38 Krish Naik Hindi ML lectures</strong> (17,619 chunks). The research benchmark (<span class="mono">Benchmark v2.1</span>) spans <strong>107 lectures across 5 instructors</strong> (Krish Naik, MIT OCW, StatQuest, 3Blue1Brown, CampusX; 34,228 segments, 31.88 hours).
+        <strong>Live corpus &amp; privacy:</strong> The live Hugging Face Space (<span class="mono">cpu-basic</span>) indexes all <strong>107 lectures across 5 instructors</strong> (Krish Naik 38, MIT OCW 30, StatQuest 25, 3Blue1Brown 10, CampusX 4; 34,228 segments, 31.88 hours), downloaded at startup from a <strong>private HF Dataset</strong> so raw third-party transcripts stay out of public GitHub. The public GitHub repo retains the 38-lecture CI baseline (<span class="mono">chunks.pkl</span> / <span class="mono">faiss.index</span>).
       </div>
 
       <div class="panel">
@@ -1645,8 +1668,8 @@
         <div class="pipeline">
           <div class="pipe-step">
             <span class="pipe-num">01</span>
-            <div class="pipe-title">Audio transcription</div>
-            <div class="pipe-desc">Whisper medium translates Hindi MP3 lectures to timestamped English segments (17,619 chunks, avg 2.57s).</div>
+            <div class="pipe-title">Multi-source ingestion</div>
+            <div class="pipe-desc">Whisper medium translates 38 Hindi ML lectures; aligned captions and open MIT OCW transcripts add 69 lectures (34,228 segments).</div>
           </div>
           <div class="pipe-step">
             <span class="pipe-num">02</span>
@@ -1745,10 +1768,10 @@
                 <td class="num"><a href="https://www.kaggle.com/code/ashmitchatta/ml-lecture-rag-round2-train" target="_blank" rel="noopener" style="color:var(--accent);">Open</a></td>
               </tr>
               <tr>
-                <td class="model-name">Krish Naik ML Playlist</td>
+                <td class="model-name">Multi-instructor corpus (107 lectures)</td>
                 <td>Source corpus</td>
-                <td>38 original Hindi ML lectures on YouTube</td>
-                <td class="num"><a href="https://www.youtube.com/playlist?list=PLTDARY42LDV7WGmlzZtY-w9pemyPrKNUZ" target="_blank" rel="noopener" style="color:var(--accent);">Open</a></td>
+                <td>Krish Naik (38), MIT OCW (30), StatQuest (25), 3Blue1Brown (10), CampusX (4)</td>
+                <td class="num"><a href="https://huggingface.co/datasets/ash-myth/multilingual-ml-lecture-rag-bench" target="_blank" rel="noopener" style="color:var(--accent);">Manifest</a></td>
               </tr>
             </tbody>
           </table>
@@ -1841,8 +1864,8 @@ const VIDEO_URLS = {
 };
 
 const STARTERS = [
+  { cat: 'en', label: 'English', mode: 'Multi-instructor', q: 'How does backpropagation compute gradients in a neural network?' },
   { cat: 'en', label: 'English', mode: 'BM25 + Dense', q: 'What is precision, recall, and the F-beta score?' },
-  { cat: 'en', label: 'English', mode: 'BM25 + Dense', q: 'How do SVM kernels make data linearly separable?' },
   { cat: 'hinglish', label: 'Hinglish', mode: 'BM25 + Dense', q: 'Lasso regression feature selection kaise karta hai?' },
   { cat: 'hinglish', label: 'Hinglish', mode: 'BM25 + Dense', q: 'Bias-variance tradeoff aur overfitting kya hota hai?' },
   { cat: 'hi', label: 'Hindi', mode: 'Dense only', q: 'डिसीजन ट्री एन्ट्रॉपी और इन्फॉर्मेशन गेन कैसे काम करता है?' },
@@ -1939,7 +1962,29 @@ async function checkHealth() {
     statusText.textContent = 'offline';
   }
 }
+async function loadCorpusInfo() {
+  try {
+    const r = await fetch(`${API}/corpus`);
+    if (!r.ok) return;
+    const info = await r.json();
+    const lecEl = document.getElementById('rail-lectures');
+    const chkEl = document.getElementById('rail-chunks');
+    const heroEl = document.getElementById('hero-title');
+    const sel = document.getElementById('instructor-select');
+    const nInst = (info.instructors || []).length;
+    if (lecEl) lecEl.textContent = nInst > 1 ? `${info.total_lectures} (${nInst} instructors)` : `${info.total_lectures} (Krish Naik)`;
+    if (chkEl) chkEl.textContent = Number(info.total_chunks || 0).toLocaleString();
+    if (heroEl) heroEl.textContent = nInst > 1 ? `Ask across ${info.total_lectures} ML & STEM lectures` : `Ask across ${info.total_lectures} ML lectures`;
+    if (sel && Array.isArray(info.instructors) && info.instructors.length > 0) {
+      const prev = sel.value;
+      sel.innerHTML = `<option value="all">All (${info.instructors.length})</option>` +
+        info.instructors.map(i => `<option value="${escHtml(i.name)}">${escHtml(i.name)} (${i.lectures})</option>`).join('');
+      if ([...sel.options].some(o => o.value === prev)) sel.value = prev;
+    }
+  } catch {}
+}
 checkHealth();
+loadCorpusInfo();
 
 /* Starter cards & sidebar quick queries */
 const starterGrid = document.getElementById('starter-grid');
@@ -2063,6 +2108,7 @@ const sendBtn = document.getElementById('send-btn');
 const stopBtn = document.getElementById('stop-btn');
 const clearBtn = document.getElementById('clear-btn');
 const kSelect = document.getElementById('k-select');
+const instSelect = document.getElementById('instructor-select');
 const scriptIndicator = document.getElementById('script-indicator');
 
 function updateScriptIndicator() {
@@ -2174,7 +2220,9 @@ function renderAssistantTurn(turn, queryText, data) {
     list.className = 'source-list';
 
     data.sources.forEach(s => {
-      const url = ytUrl(s.number, s.timestamp);
+      const rawUrl = (s.url && /^https?:\/\//i.test(s.url)) ? s.url : ytUrl(s.number, s.timestamp);
+      const isYt = rawUrl && /youtube\.com|youtu\.be/i.test(rawUrl);
+      const inst = s.instructor ? `<span class="source-inst">${escHtml(s.instructor)}</span>` : '';
       const item = document.createElement('div');
       item.className = 'source-item';
       item.innerHTML = `
@@ -2182,11 +2230,12 @@ function renderAssistantTurn(turn, queryText, data) {
           <span class="timecode">${escHtml(s.timestamp)}</span>
           <div class="source-meta">
             <span class="source-vid">Video ${escHtml(s.number)}</span>
+            ${inst}
             <span class="source-title">${escHtml(s.title || '')}</span>
           </div>
           <div class="source-actions">
             <button type="button" class="icon-btn toggle-excerpt">Excerpt</button>
-            ${url ? `<a class="icon-btn" href="${url}" target="_blank" rel="noopener">Watch</a>` : ''}
+            ${rawUrl ? `<a class="icon-btn" href="${escHtml(rawUrl)}" target="_blank" rel="noopener">${isYt ? 'Watch' : 'Source'}</a>` : ''}
           </div>
         </div>
         <div class="source-excerpt">${escHtml(s.text || 'No excerpt available')}</div>
@@ -2227,10 +2276,16 @@ async function send() {
   scrollBottom();
 
   try {
+    const instVal = instSelect ? instSelect.value : 'all';
     const r = await fetch(`${API}/ask`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ question: q, k: Number(kSelect.value), history: history.slice(-8) }),
+      body: JSON.stringify({
+        question: q,
+        k: Number(kSelect.value),
+        instructor: instVal !== 'all' ? instVal : null,
+        history: history.slice(-8)
+      }),
       signal: activeAbort.signal
     });
     const data = await r.json();
@@ -2269,6 +2324,7 @@ document.getElementById('save-api-btn').addEventListener('click', () => {
   API = val;
   localStorage.setItem('ml_rag_api_url', API);
   checkHealth();
+  loadCorpusInfo();
   loadMetrics();
 });
 document.getElementById('reset-api-btn').addEventListener('click', () => {
@@ -2276,6 +2332,7 @@ document.getElementById('reset-api-btn').addEventListener('click', () => {
   apiInput.value = API;
   localStorage.removeItem('ml_rag_api_url');
   checkHealth();
+  loadCorpusInfo();
   loadMetrics();
 });
 document.getElementById('refresh-metrics-btn').addEventListener('click', loadMetrics);

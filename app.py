@@ -47,7 +47,7 @@ async def lifespan(app:FastAPI):
     print(f"[startup] Ready in {time.time()-t0:.1f}s")
     yield
 
-app=FastAPI(title="Krish Naik ML Course RAG",version="1.0.0",lifespan=lifespan)
+app=FastAPI(title="Multilingual ML Lecture RAG",version="2.0.0",lifespan=lifespan)
 app.add_middleware(CORSMiddleware,allow_origins=["*"],allow_methods=["*"],allow_headers=["*"])
 
 class ChatMessage(BaseModel):
@@ -57,9 +57,13 @@ class ChatMessage(BaseModel):
 class QueryRequest(BaseModel):
     question:str=Field(...,min_length=3,max_length=500)
     k:int=Field(default=10,ge=1,le=25)
+    instructor:str|None=Field(default=None,max_length=80)
     history:list[ChatMessage]=Field(default_factory=list,max_length=8)
 class Source(BaseModel):
     title:str; number:str; timestamp:str; text:str
+    instructor:str|None=None
+    lecture_id:str|None=None
+    url:str|None=None
 class QueryResponse(BaseModel):
     answer:str; sources:list[Source]; latency:dict
     confidence:float|None=None
@@ -77,6 +81,11 @@ def root(): return {"message":"RAG API is running - POST to /ask"}
 @app.get("/health")
 def health(): return {"status":"ok"}
 
+@app.get("/corpus")
+def corpus():
+    from retrieve import corpus_summary
+    return corpus_summary()
+
 @app.get("/metrics")
 def metrics(): return _metrics()
 
@@ -87,7 +96,12 @@ def ask(query:QueryRequest):
     try:
         route=route_query(query.question)
         eff_k=max(query.k,route.recommended_k) if route.complexity=="multi_hop" else query.k
-        ans,sources,latency=answer(query.question,k=eff_k,history=[message.model_dump() for message in query.history])
+        ans,sources,latency=answer(
+            query.question,
+            k=eff_k,
+            history=[message.model_dump() for message in query.history],
+            instructor=query.instructor,
+        )
         _record(latency,error=False)
     except Exception as e:
         _record({"retrieve_ms":0,"rerank_ms":0,"llm_ms":0,"total_ms":0},error=True)
@@ -122,7 +136,7 @@ def ingest_video(req:IngestRequest):
             raise HTTPException(status_code=422,detail="No English captions found for this video. Run Whisper offline ingestion for uncaptioned videos.")
         data=json.loads(files[0].read_text(encoding="utf-8",errors="replace"))
         df=_get_df()
-        new_num=str(max([int(x) for x in df["number"].unique() if str(x).isdigit()]+[38])+1)
+        new_num=f"yt_{vid[:6]}"
         title=req.title or f"{req.instructor} ({vid})"
         rows=[]
         for ev in data.get("events",[]):
@@ -131,16 +145,24 @@ def ingest_video(req:IngestRequest):
             if not txt or txt=="[Music]": continue
             s=float(ev.get("tStartMs",0))/1000.0
             e=s+max(float(ev.get("dDurationMs",2500))/1000.0,0.5)
-            rows.append({"chunk_id":len(df)+len(rows),"number":new_num,"title":title,"start":s,"end":e,"text":txt})
+            row={"chunk_id":len(df)+len(rows),"number":new_num,"title":title,"start":s,"end":e,"text":txt}
+            if "lecture_id" in df.columns: row["lecture_id"]=new_num
+            if "video_id" in df.columns: row["video_id"]=vid
+            if "instructor" in df.columns: row["instructor"]=req.instructor
+            if "url" in df.columns: row["url"]=f"https://www.youtube.com/watch?v={vid}"
+            rows.append(row)
         if not rows:
             raise HTTPException(status_code=422,detail="Caption track was empty.")
         new_df=pd.DataFrame(rows)
-        embs=_embed_model.encode(new_df["text"].tolist(),normalize_embeddings=True).astype(np.float32)
+        from retrieve import EMBED_MODEL, _get_bm25
+        prefix="passage: " if "e5" in EMBED_MODEL.lower() else ""
+        embs=_embed_model.encode([prefix+t for t in new_df["text"].tolist()],normalize_embeddings=True).astype(np.float32)
         _index.add(embs)
-        # Update cached DataFrame in memory (caller can persist with embed_chunks.py)
+        from retrieve import _CHUNKS_PATH, _INDEX_PATH
         updated=pd.concat([df,new_df],ignore_index=True)
-        updated.to_pickle("chunks.pkl")
+        updated.to_pickle(_CHUNKS_PATH)
         import faiss
-        faiss.write_index(_index,"faiss.index")
+        faiss.write_index(_index,_INDEX_PATH)
         _get_df.cache_clear()
+        _get_bm25.cache_clear()
         return {"status":"ingested","video_id":vid,"assigned_number":new_num,"title":title,"chunks_added":len(rows),"total_chunks":len(updated)}
