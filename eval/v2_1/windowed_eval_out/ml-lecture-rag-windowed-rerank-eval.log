@@ -1,0 +1,37 @@
+[{"stream_name":"stdout","time":43.064866237,"data":"Device: cuda Tesla T4\n"}
+,{"stream_name":"stdout","time":43.272458607,"data":"Dataset root: /kaggle/input/datasets/ashmitchatta/ml-lecture-rag-ablation-v22\n"}
+,{"stream_name":"stdout","time":43.33736813,"data":"Held-out test queries: 603\n"}
+,{"stream_name":"stderr","time":43.594804744,"data":"Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.\n"}
+,{"stream_name":"stderr","time":63.754195657,"data":"\rLoading weights:   0%|          | 0/199 [00:00\u003c?, ?it/s]\rLoading weights: 100%|██████████| 199/199 [00:00\u003c00:00, 2320.37it/s]\n"}
+,{"stream_name":"stderr","time":74.193302336,"data":"\rLoading weights:   0%|          | 0/201 [00:00\u003c?, ?it/s]\rLoading weights: 100%|██████████| 201/201 [00:00\u003c00:00, 2723.71it/s]\n"}
+,{"stream_name":"stdout","time":81.577770419,"data":"\n"}
+,{"stream_name":"stdout","time":81.577816011,"data":"================ hier20_90 (chunks_best.pkl) (chunks_best.pkl) ================\n"}
+,{"stream_name":"stdout","time":81.724591333,"data":"Chunks=7646, lectures=107, avg_chars=272.1\n"}
+,{"stream_name":"stdout","time":91.976255573,"data":"Precomputing windows for 2805 unique candidate chunks...\n"}
+,{"stream_name":"stdout","time":95.771886056,"data":"Scoring 12060 raw pairs on cuda...\n"}
+,{"stream_name":"stdout","time":113.35831511,"data":"Scoring 12060 windowed pairs on cuda...\n"}
+,{"stream_name":"stdout","time":161.102432205,"data":"  dense_only                   | strictH@3=50.58% | mlH@3=70.48% | mlMRR=0.6256 | rawTop3=64.34% | multiInst= 34.0%\n"}
+,{"stream_name":"stdout","time":161.102472232,"data":"  raw_ce                       | strictH@3=49.59% | mlH@3=71.31% | mlMRR=0.6335 | rawTop3=67.99% | multiInst= 35.2%\n"}
+,{"stream_name":"stdout","time":161.102511234,"data":"  win_ce_nodedup               | strictH@3=50.41% | mlH@3=72.64% | mlMRR=0.6325 | rawTop3=68.66% | multiInst= 33.2%\n"}
+,{"stream_name":"stdout","time":161.102522454,"data":"  win_ce_dedup45               | strictH@3=50.25% | mlH@3=72.64% | mlMRR=0.6306 | rawTop3=70.65% | multiInst= 36.5%\n"}
+,{"stream_name":"stdout","time":161.102611373,"data":"  win_ce_dedup45_relgate_div   | strictH@3=49.59% | mlH@3=72.47% | mlMRR=0.6274 | rawTop3=72.14% | multiInst= 49.4%\n"}
+,{"stream_name":"stdout","time":161.105704088,"data":"\n"}
+,{"stream_name":"stdout","time":161.105714929,"data":"================ live_prod (chunks_v2.pkl) (chunks_v2.pkl) ================\n"}
+,{"stream_name":"stdout","time":161.221018733,"data":"Chunks=34228, lectures=107, avg_chars=44.9\n"}
+,{"stream_name":"stdout","time":173.681346178,"data":"Precomputing windows for 3222 unique candidate chunks...\n"}
+,{"stream_name":"stdout","time":183.301617326,"data":"Scoring 12060 raw pairs on cuda...\n"}
+,{"stream_name":"stdout","time":192.160376826,"data":"Scoring 12060 windowed pairs on cuda...\n"}
+,{"stream_name":"stdout","time":235.956341795,"data":"  dense_only                   | strictH@3=47.76% | mlH@3=68.66% | mlMRR=0.5911 | rawTop3=63.52% | multiInst= 35.3%\n"}
+,{"stream_name":"stdout","time":235.95644191,"data":"  raw_ce                       | strictH@3=50.41% | mlH@3=72.47% | mlMRR=0.6237 | rawTop3=69.82% | multiInst= 35.5%\n"}
+,{"stream_name":"stdout","time":235.956519601,"data":"  win_ce_nodedup               | strictH@3=48.42% | mlH@3=69.82% | mlMRR=0.6195 | rawTop3=62.85% | multiInst= 30.2%\n"}
+,{"stream_name":"stdout","time":235.957338375,"data":"  win_ce_dedup45               | strictH@3=47.93% | mlH@3=69.82% | mlMRR=0.6162 | rawTop3=65.51% | multiInst= 33.2%\n"}
+,{"stream_name":"stdout","time":235.957362887,"data":"  win_ce_dedup45_relgate_div   | strictH@3=47.10% | mlH@3=70.65% | mlMRR=0.6182 | rawTop3=69.82% | multiInst= 49.2%\n"}
+,{"stream_name":"stdout","time":235.965519089,"data":"\n"}
+,{"stream_name":"stdout","time":235.965535737,"data":"Saved /kaggle/working/windowed_rerank_v21_report.json\n"}
+,{"stream_name":"stderr","time":242.355087109,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":242.355110409,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":242.578109858,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":242.578135199,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":243.316779322,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":244.336772025,"data":"[NbConvertApp] Writing 332459 bytes to __results__.html\n"}
+]

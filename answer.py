@@ -38,30 +38,35 @@ def _build_context(chunks:pd.DataFrame)->list[dict]:
     has_subj="subject" in chunks.columns
     has_lang="source_language" in chunks.columns
     has_rscore="rerank_score" in chunks.columns
+    has_parent="parent_text" in chunks.columns
     parts=[]
     for _,row in chunks.iterrows():
         num=str(row["number"])
         start=float(row["start"])
-        if use_lec:
-            lid=row["lecture_id"]
+        lid=str(row["lecture_id"]) if use_lec else num
+        if has_parent and pd.notna(row["parent_text"]) and str(row["parent_text"]).strip():
+            # hier20_90 hierarchical chunk: use its pre-segmented 90s parent window verbatim
+            ctx_text=str(row["parent_text"]).strip()
+        elif use_lec:
             window=df[
-                (df["lecture_id"]==lid)&
+                (df["lecture_id"]==row["lecture_id"])&
                 (df["start"]>=start-30)&
                 (df["start"]<=start+60)
             ].sort_values("start")
+            ctx_text=" ".join(window["text"].astype(str).tolist())
         else:
-            lid=num
             window=df[
                 (df["number"]==row["number"])&
                 (df["start"]>=start-30)&
                 (df["start"]<=start+60)
             ].sort_values("start")
+            ctx_text=" ".join(window["text"].astype(str).tolist())
         raw_url=row["url"] if has_url else None
         vid=str(row["video_id"]) if has_vid and pd.notna(row["video_id"]) else _extract_video_id(raw_url)
         parts.append({
             "title":str(row["title"]),
             "number":num,
-            "lecture_id":str(lid),
+            "lecture_id":lid,
             "instructor":str(row["instructor"]) if has_inst else "Krish Naik",
             "url":_timestamped_url(raw_url,start) if has_url else None,
             "video_id":vid,
@@ -70,7 +75,7 @@ def _build_context(chunks:pd.DataFrame)->list[dict]:
             "source_language":str(row["source_language"]) if has_lang and pd.notna(row["source_language"]) else None,
             "rerank_score":round(float(row["rerank_score"]),3) if has_rscore and pd.notna(row["rerank_score"]) else None,
             "timestamp":f"{int(start//60)}m{int(start%60):02d}s",
-            "text":" ".join(window["text"].astype(str).tolist()),
+            "text":ctx_text,
         })
     return parts
 

@@ -1,0 +1,14 @@
+{
+  "id": "ashmitchatta/ml-lecture-rag-windowed-eval",
+  "title": "ML Lecture RAG Windowed Rerank Eval",
+  "code_file": "run_windowed_eval.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_tpu": false,
+  "enable_internet": true,
+  "dataset_sources": ["ashmitchatta/ml-lecture-rag-ablation-v22"],
+  "competition_sources": [],
+  "kernel_sources": []
+}

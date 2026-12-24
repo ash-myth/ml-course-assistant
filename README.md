@@ -10,9 +10,9 @@ pinned: false
 
 # Multilingual ML & STEM Lecture Assistant
 
-A cross-lingual RAG system indexing **107 ML & STEM lectures across 5 instructors** (`34,228` segments: Krish Naik 38, MIT OCW 30, StatQuest 25, 3Blue1Brown 10, CampusX 4). Ask questions in **English, Hinglish, or Devanagari Hindi** and get grounded answers with verified inline video and timestamp citations.
+A cross-lingual RAG system indexing **107 ML & STEM lectures across 5 instructors** (`7,646` `hier20_90` hierarchical chunks with 90s `parent_text`, built from `34,228` segments: Krish Naik 38, MIT OCW 30, StatQuest 25, 3Blue1Brown 10, CampusX 4). Ask questions in **English, Hinglish, or Devanagari Hindi** and get grounded answers with verified inline video and timestamp citations.
 
-- **Live Space backing store:** All 107 lectures (`chunks_v2.pkl` + `faiss_v2.index`) are loaded at startup from a **private Hugging Face Dataset** via `CORPUS_DATASET_REPO` + `HF_TOKEN`, keeping raw third-party transcripts off public GitHub.
+- **Live Space backing store:** All 107 lectures (`chunks_hier20_90.pkl` + `faiss_hier20_90.index`) are loaded at startup from a **private Hugging Face Dataset** via `CORPUS_DATASET_REPO`, `CORPUS_CHUNKS_FILE`, `CORPUS_INDEX_FILE`, and `HF_TOKEN`, keeping raw third-party transcripts off public GitHub.
 - **Public GitHub CI baseline:** Retains the original 38-lecture Krish Naik `chunks.pkl` + `faiss.index` so automated `eval/eval.py` checks run cleanly in GitHub Actions.
 
 **Frontend:** [ash-myth.github.io/ml-course-assistant](https://ash-myth.github.io/ml-course-assistant)  
@@ -26,25 +26,25 @@ A cross-lingual RAG system indexing **107 ML & STEM lectures across 5 instructor
 Multi-Source Lectures (Audio + Captions + MIT OCW)
       │
       ▼
-Timestamped Segments    ← 34,228 segments across 107 lectures (5 instructors)
-      │                    (Whisper medium for 38 Hindi lectures; captions/transcripts for +69)
+hier20_90 Chunks        ← 7,646 chunks (avg 272 chars) + 90s parent_text across 107 lectures
+      │                    (4.5× smaller & faster than raw 34,228 Whisper lines; avoids HI drop)
       ▼
 ft-e5-small-ours        ← ash-myth/multilingual-e5-small-ml-lecture-rag (384D)
       │
       ▼
 FAISS + Script-Gated    ← BM25 RRF for Latin (EN/Hinglish); pure dense for Devanagari
-      │                    (+ optional instructor filter & /corpus summary endpoint)
+      │                    (+ multi-instructor / lecture_ids / language filters)
       ▼
-CrossEncoder reranker   ← mmarco-mMiniLMv2-L12-H384-v1, top-k → top-3
+Windowed CrossEncoder   ← mmarco-mMiniLMv2-L12-H384-v1 (-10/+35s, 45s dedup, rel-gate div)
       │
       ▼
-Context expansion       ← ±30s window keyed by lecture_id (+ timestamped YouTube URL)
+Parent Context          ← pre-segmented 90s parent_text (+ timestamped YouTube URL)
       │
       ▼
 Groq (gpt-oss-20b)      ← grounded answer + verbatim [Video X | MMmSSs] check
       │
       ▼
-FastAPI + LangSmith     ← REST API with tracing, /corpus, and /metrics
+FastAPI + LangSmith     ← REST API with tracing, /corpus, /lectures, and /metrics
 ```
 
 ---

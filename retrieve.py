@@ -103,7 +103,7 @@ def _list_lectures_cached() -> tuple[dict, ...]:
                 "title": str(first["title"]),
                 "url": raw_url or None,
                 "source_language": str(first["source_language"]) if "source_language" in df.columns else "hi",
-                "duration_s": int(round(float(sub["end"].max()))) if "end" in df.columns else 0,
+                "duration_s": int(round(float(first["lec_duration_s"]))) if "lec_duration_s" in df.columns else (int(round(float(sub["end"].max()))) if "end" in df.columns else 0),
                 "chunks": int(len(sub)),
             }
         )
@@ -145,7 +145,7 @@ def corpus_summary() -> dict:
 
 def _output_cols(df: pd.DataFrame) -> list[str]:
     cols = ["chunk_id", "title", "number", "start", "end", "text", "score"]
-    for extra in ("instructor", "lecture_id", "url", "video_id", "subject", "source_language"):
+    for extra in ("instructor", "lecture_id", "url", "video_id", "subject", "source_language", "parent_text"):
         if extra in df.columns:
             cols.append(extra)
     return cols

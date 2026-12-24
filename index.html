@@ -1697,7 +1697,7 @@
       <div class="rail-group">
         <div class="rail-label">Live index</div>
         <div class="rail-kv"><span>Lectures</span><span class="mono" id="rail-lectures">107 (5 instructors)</span></div>
-        <div class="rail-kv"><span>Segments</span><span class="mono" id="rail-chunks">34,228</span></div>
+        <div class="rail-kv"><span>Chunks</span><span class="mono" id="rail-chunks">7,646 (hier20_90)</span></div>
         <div class="rail-kv"><span>Embedder</span><span class="mono">ft-e5-small</span></div>
         <div class="rail-kv"><span>Reranker</span><span class="mono">mmarco-L12</span></div>
         <div class="rail-kv"><span>Lexical gate</span><span class="mono">Latin only</span></div>
@@ -2003,9 +2003,13 @@
                 <tr><td class="model-name">base e5-small (12L)</td><td class="num">37.5%</td><td class="num">58.7%</td><td class="num">0.502</td></tr>
                 <tr><td class="model-name">e5-small-6l-student (1.91×)</td><td class="num">45.3%</td><td class="num">63.9%</td><td class="num">0.533</td></tr>
                 <tr class="highlight"><td class="model-name">ft-e5-small-ours (12L)</td><td class="num">50.6%</td><td class="num">70.5%</td><td class="num">0.626</td></tr>
-                <tr><td class="model-name">mmarco-mMiniLMv2 CE</td><td class="num">49.6%</td><td class="num">71.3%</td><td class="num">0.634</td></tr>
+                <tr><td class="model-name">mmarco-mMiniLMv2 CE (raw)</td><td class="num">49.6%</td><td class="num">71.3%</td><td class="num">0.634</td></tr>
+                <tr class="highlight"><td class="model-name">hier20_90 + win CE + rel-gate div (prod)</td><td class="num">49.6%</td><td class="num">72.5%</td><td class="num">0.627</td></tr>
               </tbody>
             </table>
+            <div style="font-size:11.5px;color:var(--text-3);margin-top:10px;line-height:1.5;">
+              Live prod migrated from raw 45-char Whisper lines (34,228 rows) to <span class="mono">hier20_90</span> (7,646 rows, 4.5× smaller): windowed CE lifted <span class="mono">hier20_90</span> raw top-3 ML hit 68.0% → 72.1% and multi-instructor top-3 35.2% → 49.4% while avoiding the -4.98 pt Hindi drop seen on raw Whisper lines.
+            </div>
           </div>
 
           <div class="panel table-wrap">
@@ -2099,7 +2103,7 @@
       </div>
 
       <div class="callout" style="margin-bottom:24px;">
-        <strong>Live corpus &amp; privacy:</strong> The live Hugging Face Space (<span class="mono">cpu-basic</span>) indexes all <strong>107 lectures across 5 instructors</strong> (Krish Naik 38, MIT OCW 30, StatQuest 25, 3Blue1Brown 10, CampusX 4; 34,228 segments, 31.88 hours), downloaded at startup from a <strong>private HF Dataset</strong> so raw third-party transcripts stay out of public GitHub. The public GitHub repo retains the 38-lecture CI baseline (<span class="mono">chunks.pkl</span> / <span class="mono">faiss.index</span>).
+        <strong>Live corpus &amp; privacy:</strong> The live Hugging Face Space (<span class="mono">cpu-basic</span>) indexes all <strong>107 lectures across 5 instructors</strong> (Krish Naik 38, MIT OCW 30, StatQuest 25, 3Blue1Brown 10, CampusX 4; <strong>7,646 <span class="mono">hier20_90</span> chunks</strong> + 90s <span class="mono">parent_text</span>, 31.88 hours), downloaded at startup from a <strong>private HF Dataset</strong> so raw third-party transcripts stay out of public GitHub. The public GitHub repo retains the 38-lecture CI baseline (<span class="mono">chunks.pkl</span> / <span class="mono">faiss.index</span>).
       </div>
 
       <div class="panel">
@@ -2107,8 +2111,8 @@
         <div class="pipeline">
           <div class="pipe-step">
             <span class="pipe-num">01</span>
-            <div class="pipe-title">Multi-source ingestion</div>
-            <div class="pipe-desc">Whisper medium translates 38 Hindi ML lectures; aligned captions and open MIT OCW transcripts add 69 lectures (34,228 segments).</div>
+            <div class="pipe-title">Hierarchical chunking</div>
+            <div class="pipe-desc">34,228 raw segments merged into 7,646 <span class="mono">hier20_90</span> chunks (avg 272 chars) paired with 90s <span class="mono">parent_text</span> windows.</div>
           </div>
           <div class="pipe-step">
             <span class="pipe-num">02</span>
@@ -2122,8 +2126,8 @@
           </div>
           <div class="pipe-step">
             <span class="pipe-num">04</span>
-            <div class="pipe-title">Rerank and context</div>
-            <div class="pipe-desc"><span class="mono">mmarco-mMiniLMv2</span> reranks top-k (10 simple, 20 multi-hop) to top-3, then expands each hit ±30 seconds.</div>
+            <div class="pipe-title">Windowed rerank</div>
+            <div class="pipe-desc"><span class="mono">mmarco-mMiniLMv2</span> reranks (-10/+35s, 45s dedup, relative-gate diversity), then serves the clean 90s <span class="mono">parent_text</span>.</div>
           </div>
           <div class="pipe-step">
             <span class="pipe-num">05</span>
@@ -2205,6 +2209,12 @@
                 <td>Kaggle T4 kernel</td>
                 <td>6L distillation + val-audited CE training</td>
                 <td class="num"><a href="https://www.kaggle.com/code/ashmitchatta/ml-lecture-rag-round2-train" target="_blank" rel="noopener" style="color:var(--accent);">Open</a></td>
+              </tr>
+              <tr>
+                <td class="model-name">ml-lecture-rag-windowed-rerank-eval</td>
+                <td>Kaggle T4 kernel</td>
+                <td>603-query hier20_90 vs raw Whisper windowed CE ablation</td>
+                <td class="num"><a href="https://www.kaggle.com/code/ashmitchatta/ml-lecture-rag-windowed-rerank-eval" target="_blank" rel="noopener" style="color:var(--accent);">Open</a></td>
               </tr>
               <tr>
                 <td class="model-name">Multi-instructor corpus (107 lectures)</td>
