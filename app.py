@@ -58,17 +58,28 @@ class QueryRequest(BaseModel):
     question:str=Field(...,min_length=3,max_length=500)
     k:int=Field(default=10,ge=1,le=25)
     instructor:str|None=Field(default=None,max_length=80)
+    instructors:list[str]|None=Field(default=None,max_length=10)
+    lecture_ids:list[str]|None=Field(default=None,max_length=25)
+    source_language:Literal["en","hi","hi-en"]|None=None
+    diversify:bool=False
+    response_lang:Literal["en","hi","hinglish","auto"]="en"
     history:list[ChatMessage]=Field(default_factory=list,max_length=8)
 class Source(BaseModel):
     title:str; number:str; timestamp:str; text:str
     instructor:str|None=None
     lecture_id:str|None=None
     url:str|None=None
+    video_id:str|None=None
+    start_sec:int|None=None
+    subject:str|None=None
+    source_language:str|None=None
+    rerank_score:float|None=None
 class QueryResponse(BaseModel):
     answer:str; sources:list[Source]; latency:dict
     confidence:float|None=None
     route:str|None=None
     citation_check:dict|None=None
+    response_lang:str|None=None
 
 class IngestRequest(BaseModel):
     youtube_url:str=Field(...,min_length=10,max_length=300)
@@ -86,21 +97,33 @@ def corpus():
     from retrieve import corpus_summary
     return corpus_summary()
 
+@app.get("/lectures")
+def lectures():
+    from retrieve import list_lectures
+    items=list_lectures()
+    return {"total":len(items),"lectures":items}
+
 @app.get("/metrics")
 def metrics(): return _metrics()
 
 @app.post("/ask",response_model=QueryResponse)
 def ask(query:QueryRequest):
     from answer import answer
-    from src.phase5_generation import route_query, verify_citations
+    from src.phase5_generation import detect_language, route_query, verify_citations
     try:
         route=route_query(query.question)
         eff_k=max(query.k,route.recommended_k) if route.complexity=="multi_hop" else query.k
+        eff_lang=detect_language(query.question) if query.response_lang=="auto" else query.response_lang
         ans,sources,latency=answer(
             query.question,
             k=eff_k,
             history=[message.model_dump() for message in query.history],
             instructor=query.instructor,
+            instructors=query.instructors,
+            lecture_ids=query.lecture_ids,
+            source_language=query.source_language,
+            diversify=query.diversify,
+            response_lang=eff_lang,
         )
         _record(latency,error=False)
     except Exception as e:
@@ -110,7 +133,14 @@ def ask(query:QueryRequest):
     is_ref=ans.strip().startswith(refusal_prefixes)
     response_sources=[] if is_ref else [Source(**s) for s in sources]
     cite_check=None if is_ref else verify_citations(ans,sources)
-    return QueryResponse(answer=ans,sources=response_sources,latency=latency,route=route.complexity,citation_check=cite_check)
+    return QueryResponse(
+        answer=ans,
+        sources=response_sources,
+        latency=latency,
+        route=route.complexity,
+        citation_check=cite_check,
+        response_lang=eff_lang,
+    )
 
 @app.post("/ingest")
 def ingest_video(req:IngestRequest):
@@ -158,11 +188,10 @@ def ingest_video(req:IngestRequest):
         prefix="passage: " if "e5" in EMBED_MODEL.lower() else ""
         embs=_embed_model.encode([prefix+t for t in new_df["text"].tolist()],normalize_embeddings=True).astype(np.float32)
         _index.add(embs)
-        from retrieve import _CHUNKS_PATH, _INDEX_PATH
+        from retrieve import _CHUNKS_PATH, _INDEX_PATH, clear_caches
         updated=pd.concat([df,new_df],ignore_index=True)
         updated.to_pickle(_CHUNKS_PATH)
         import faiss
         faiss.write_index(_index,_INDEX_PATH)
-        _get_df.cache_clear()
-        _get_bm25.cache_clear()
+        clear_caches()
         return {"status":"ingested","video_id":vid,"assigned_number":new_num,"title":title,"chunks_added":len(rows),"total_chunks":len(updated)}

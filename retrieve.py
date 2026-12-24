@@ -78,6 +78,50 @@ def _get_bm25():
     return BM25Okapi([_tokenize(str(t)) for t in df["text"].tolist()])
 
 
+@lru_cache(maxsize=1)
+def _list_lectures_cached() -> tuple[dict, ...]:
+    df = _get_df()
+    has_lec = "lecture_id" in df.columns
+    group_col = "lecture_id" if has_lec else "number"
+    rows = []
+    for gid, sub in df.groupby(group_col, sort=False):
+        first = sub.iloc[0]
+        raw_url = str(first["url"]) if "url" in df.columns and pd.notna(first["url"]) else ""
+        vid = str(first["video_id"]) if "video_id" in df.columns and pd.notna(first["video_id"]) else ""
+        if not vid and raw_url:
+            m = re.search(r"(?:v=|youtu\.be/)([A-Za-z0-9_-]{11})", raw_url)
+            if m:
+                vid = m.group(1)
+        rows.append(
+            {
+                "lecture_id": str(gid),
+                "number": str(first["number"]),
+                "video_id": vid,
+                "instructor": str(first["instructor"]) if "instructor" in df.columns else "Krish Naik",
+                "course": str(first["course"]) if "course" in df.columns else "Krish Naik Hindi ML",
+                "subject": str(first["subject"]) if "subject" in df.columns else "Classical ML",
+                "title": str(first["title"]),
+                "url": raw_url or None,
+                "source_language": str(first["source_language"]) if "source_language" in df.columns else "hi",
+                "duration_s": int(round(float(sub["end"].max()))) if "end" in df.columns else 0,
+                "chunks": int(len(sub)),
+            }
+        )
+    inst_order = {"Krish Naik": 0, "StatQuest": 1, "3Blue1Brown": 2, "CampusX": 3, "MIT OCW": 4}
+    rows.sort(key=lambda r: (inst_order.get(r["instructor"], 99), r["instructor"], r["lecture_id"]))
+    return tuple(rows)
+
+
+def list_lectures() -> list[dict]:
+    return [dict(r) for r in _list_lectures_cached()]
+
+
+def clear_caches() -> None:
+    _get_df.cache_clear()
+    _get_bm25.cache_clear()
+    _list_lectures_cached.cache_clear()
+
+
 def corpus_summary() -> dict:
     df = _get_df()
     has_lec = "lecture_id" in df.columns
@@ -101,38 +145,81 @@ def corpus_summary() -> dict:
 
 def _output_cols(df: pd.DataFrame) -> list[str]:
     cols = ["chunk_id", "title", "number", "start", "end", "text", "score"]
-    for extra in ("instructor", "lecture_id", "url"):
+    for extra in ("instructor", "lecture_id", "url", "video_id", "subject", "source_language"):
         if extra in df.columns:
             cols.append(extra)
     return cols
 
 
-def retrieve(query: str, k: int = 10, instructor: str | None = None) -> pd.DataFrame:
-    """Multilingual dense retrieval + script-gated BM25 RRF.
+def retrieve(
+    query: str,
+    k: int = 10,
+    instructor: str | None = None,
+    instructors: list[str] | None = None,
+    lecture_ids: list[str] | None = None,
+    source_language: str | None = None,
+) -> pd.DataFrame:
+    """Multilingual dense retrieval + script-gated BM25 RRF with flexible scoping.
 
-    Uses BM25 + dense Reciprocal Rank Fusion (RRF) for Latin-script queries
-    (English / Romanized Hinglish), and pure dense retrieval for Devanagari Hindi
-    where lexical overlap against English-translated transcripts is zero
-    (Phase 6 proof: uniform BM25 dropped overall H@3 by -7.9 pts, p=3.3e-7).
+    Supports filtering by single instructor, multiple instructors, pinned lecture_ids,
+    and/or source_language. For narrow filtered slices (<= 2,500 rows), computes exact
+    inner-product scores directly over the masked FAISS vectors so pinned-lecture
+    queries never miss a relevant segment.
     """
     df = _get_df()
-    inst_filter = instructor.strip() if instructor else ""
-    use_inst = bool(inst_filter) and inst_filter.lower() != "all" and ("instructor" in df.columns)
-    allowed_mask = (df["instructor"].fillna("").str.lower() == inst_filter.lower()).to_numpy() if use_inst else None
-    if use_inst and not allowed_mask.any():
+    allowed_mask = np.ones(len(df), dtype=bool)
+    has_filter = False
+
+    inst_set = set()
+    if instructor and instructor.strip() and instructor.strip().lower() != "all":
+        inst_set.add(instructor.strip().lower())
+    if instructors:
+        inst_set.update(x.strip().lower() for x in instructors if x and x.strip() and x.strip().lower() != "all")
+    if inst_set and "instructor" in df.columns:
+        allowed_mask &= df["instructor"].fillna("").str.lower().isin(inst_set).to_numpy()
+        has_filter = True
+
+    if lecture_ids:
+        lid_set = {x.strip() for x in lecture_ids if x and x.strip()}
+        if lid_set:
+            if "lecture_id" in df.columns:
+                allowed_mask &= (
+                    df["lecture_id"].astype(str).isin(lid_set)
+                    | df["number"].astype(str).isin(lid_set)
+                ).to_numpy()
+            else:
+                allowed_mask &= df["number"].astype(str).isin(lid_set).to_numpy()
+            has_filter = True
+
+    if source_language and source_language.strip() and source_language.strip().lower() != "all":
+        if "source_language" in df.columns:
+            allowed_mask &= (df["source_language"].fillna("").str.lower() == source_language.strip().lower()).to_numpy()
+            has_filter = True
+
+    if has_filter and not allowed_mask.any():
         return df.iloc[0:0].assign(score=[]).reset_index(drop=True)[_output_cols(df)]
 
     search_k = max(k * 2, 20)
-    dense_pool = min(_index.ntotal, max(search_k * 8, 250)) if use_inst else search_k
     embedding = _embed_model.encode(
         [QUERY_PREFIX + query], normalize_embeddings=True
     ).astype(np.float32)
-    scores, indices = _index.search(embedding, dense_pool)
-    dense_hits = [
-        (int(i), float(s))
-        for i, s in zip(indices[0], scores[0])
-        if i >= 0 and (allowed_mask is None or allowed_mask[int(i)])
-    ][:search_k]
+
+    allowed_count = int(allowed_mask.sum())
+    if has_filter and allowed_count <= 2500:
+        # Exact inner-product search over the pinned subset
+        allowed_idx = np.flatnonzero(allowed_mask)
+        sub_vecs = np.vstack([_index.reconstruct(int(i)) for i in allowed_idx]).astype(np.float32)
+        sub_scores = sub_vecs @ embedding[0]
+        order = np.argsort(sub_scores)[::-1][:search_k]
+        dense_hits = [(int(allowed_idx[pos]), float(sub_scores[pos])) for pos in order]
+    else:
+        dense_pool = min(_index.ntotal, max(search_k * 10, 400)) if has_filter else search_k
+        scores, indices = _index.search(embedding, dense_pool)
+        dense_hits = [
+            (int(i), float(s))
+            for i, s in zip(indices[0], scores[0])
+            if i >= 0 and (not has_filter or allowed_mask[int(i)])
+        ][:search_k]
 
     use_bm25 = (BM25Okapi is not None) and (not _has_devanagari(query)) and (
         os.environ.get("ENABLE_BM25_RRF", "true").lower() == "true"
@@ -140,7 +227,7 @@ def retrieve(query: str, k: int = 10, instructor: str | None = None) -> pd.DataF
     if use_bm25:
         bm25 = _get_bm25()
         bm_scores = bm25.get_scores(_tokenize(query))
-        if allowed_mask is not None:
+        if has_filter:
             bm_scores = np.where(allowed_mask, bm_scores, -1.0)
         top_n = min(search_k, len(bm_scores))
         bm_idx = np.argpartition(bm_scores, -top_n)[-top_n:]

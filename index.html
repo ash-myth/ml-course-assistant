@@ -260,10 +260,10 @@
   .ask-rail {
     background: var(--bg-deep);
     border-right: 1px solid var(--line);
-    padding: 16px;
+    padding: 12px 14px;
     display: flex;
     flex-direction: column;
-    gap: 16px;
+    gap: 12px;
     overflow-y: auto;
   }
 
@@ -751,6 +751,367 @@
     color: var(--text-2);
   }
   .source-item.open .source-excerpt { display: block; }
+  .source-item.flash {
+    border-color: var(--accent) !important;
+    box-shadow: 0 0 0 1px var(--accent-line);
+  }
+  .source-preview {
+    display: none;
+    border-top: 1px solid var(--line);
+    background: #000;
+    aspect-ratio: 16 / 9;
+    width: 100%;
+  }
+  .source-item.preview-open .source-preview { display: block; }
+  .source-preview iframe { width: 100%; height: 100%; border: 0; display: block; }
+  .source-lang {
+    font-family: var(--mono);
+    font-size: 10px;
+    text-transform: uppercase;
+    color: var(--text-3);
+    border: 1px solid var(--line);
+    border-radius: var(--r-xs);
+    padding: 1px 5px;
+    flex-shrink: 0;
+  }
+  .source-row { flex-wrap: wrap; }
+
+  /* Inline clickable citations inside answer card */
+  .inline-cite {
+    display: inline-flex;
+    align-items: center;
+    padding: 0 5px;
+    margin: 0 1px;
+    height: 20px;
+    border-radius: var(--r-xs);
+    border: 1px solid var(--accent-line);
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 1;
+    cursor: pointer;
+    vertical-align: baseline;
+    transition: background-color 140ms var(--ease), border-color 140ms var(--ease);
+  }
+  .inline-cite:hover { background: rgba(245, 165, 36, 0.22); border-color: var(--accent); }
+  .inline-cite.unverified {
+    border-color: rgba(229, 72, 77, 0.45);
+    background: var(--neg-soft);
+    color: var(--neg);
+    cursor: default;
+  }
+
+  /* Active scope bar above composer */
+  .scope-bar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    padding: 0 2px 8px;
+    min-height: 26px;
+  }
+  .scope-label {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text-3);
+    margin-right: 2px;
+  }
+  .scope-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 24px;
+    padding: 0 8px;
+    border-radius: var(--r-xs);
+    border: 1px solid var(--line-strong);
+    background: var(--raised);
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 11px;
+    white-space: nowrap;
+  }
+  .scope-chip.pinned {
+    border-color: var(--accent-line);
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+  .scope-chip button {
+    border: none;
+    background: transparent;
+    color: inherit;
+    opacity: 0.7;
+    cursor: pointer;
+    padding: 0;
+    font-size: 13px;
+    line-height: 1;
+  }
+  .scope-chip button:hover { opacity: 1; }
+  .scope-all {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text-2);
+    background: transparent;
+    border: 1px dashed var(--line-strong);
+    border-radius: var(--r-xs);
+    height: 24px;
+    padding: 0 8px;
+    cursor: pointer;
+  }
+  .scope-all:hover { color: var(--text); border-color: var(--text-3); }
+  .scope-browse {
+    margin-left: auto;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--accent);
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    padding: 2px 4px;
+  }
+  .scope-browse:hover { text-decoration: underline; }
+
+  /* Composer toggle pill */
+  .toggle-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 24px;
+    padding: 0 8px;
+    border-radius: var(--r-xs);
+    border: 1px solid var(--line);
+    background: transparent;
+    color: var(--text-3);
+    font-family: var(--mono);
+    font-size: 11px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: border-color 140ms var(--ease), color 140ms var(--ease), background-color 140ms var(--ease);
+  }
+  .toggle-pill.active {
+    border-color: var(--accent-line);
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+
+  /* Left rail clickable instructor bars */
+  .rail-inst-list { display: flex; flex-direction: column; gap: 2px; }
+  .rail-inst-btn {
+    width: 100%;
+    border: 1px solid transparent;
+    background: transparent;
+    border-radius: var(--r-sm);
+    padding: 3px 6px;
+    text-align: left;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    transition: background-color 140ms var(--ease), border-color 140ms var(--ease);
+  }
+  .rail-inst-btn:hover { background: var(--surface); border-color: var(--line); }
+  .rail-inst-btn.active { background: var(--accent-soft); border-color: var(--accent-line); }
+  .rail-inst-top {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--text-2);
+  }
+  .rail-inst-btn.active .rail-inst-top { color: var(--accent); }
+  .rail-inst-track {
+    height: 3px;
+    border-radius: 2px;
+    background: var(--raised);
+    overflow: hidden;
+  }
+  .rail-inst-fill { height: 100%; background: var(--text-3); }
+  .rail-inst-btn.active .rail-inst-fill { background: var(--accent); }
+
+  /* Library view */
+  .lib-toolbar {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+  .lib-search-row {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .lib-search {
+    flex: 1;
+    min-width: 220px;
+    height: 38px;
+    padding: 0 12px;
+    border-radius: var(--r-md);
+    border: 1px solid var(--line-strong);
+    background: var(--surface);
+    color: var(--text);
+    font-size: 13.5px;
+    outline: none;
+  }
+  .lib-search:focus { border-color: rgba(237, 237, 237, 0.3); }
+  .lib-filters {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .lib-group { margin-bottom: 24px; }
+  .lib-group-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 0 2px 8px;
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 8px;
+    flex-wrap: wrap;
+  }
+  .lib-group-head h3 { font-size: 14px; font-weight: 500; color: var(--text); }
+  .lib-group-meta { font-family: var(--mono); font-size: 11px; color: var(--text-3); }
+  .lib-row {
+    display: grid;
+    grid-template-columns: 64px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 12px;
+    padding: 9px 12px;
+    border: 1px solid var(--line);
+    border-radius: var(--r-md);
+    background: var(--surface);
+    margin-bottom: 6px;
+    transition: border-color 140ms var(--ease);
+  }
+  .lib-row:hover { border-color: var(--line-strong); }
+  .lib-row.pinned { border-color: var(--accent-line); background: rgba(245, 165, 36, 0.05); }
+  .lib-id {
+    font-family: var(--mono);
+    font-size: 11.5px;
+    color: var(--text-3);
+    white-space: nowrap;
+  }
+  .lib-info { min-width: 0; }
+  .lib-title {
+    font-size: 13px;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .lib-sub {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text-3);
+    margin-top: 2px;
+    flex-wrap: wrap;
+  }
+  .lib-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .pin-bar {
+    position: sticky;
+    bottom: 16px;
+    margin-top: 20px;
+    padding: 12px 16px;
+    border-radius: var(--r-lg);
+    background: var(--raised);
+    border: 1px solid var(--accent-line);
+    box-shadow: 0 -10px 28px rgba(10, 10, 12, 0.78), 0 8px 24px rgba(0, 0, 0, 0.45);
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    z-index: 15;
+  }
+  .pin-bar.show { display: flex; }
+
+  /* Revision tray (slide-over drawer) */
+  .tray-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.55);
+    display: none;
+    z-index: 40;
+  }
+  .tray-backdrop.open { display: block; }
+  .tray-drawer {
+    position: fixed;
+    top: 0;
+    right: 0;
+    width: min(440px, 100vw);
+    height: 100vh;
+    background: var(--bg-deep);
+    border-left: 1px solid var(--line-strong);
+    display: flex;
+    flex-direction: column;
+    transform: translateX(100%);
+    transition: transform 180ms var(--ease);
+    z-index: 50;
+  }
+  .tray-drawer.open { transform: translateX(0); }
+  .tray-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--line);
+  }
+  .tray-head h2 { font-size: 15px; font-weight: 500; color: var(--text); }
+  .tray-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .tray-item {
+    border: 1px solid var(--line);
+    border-radius: var(--r-md);
+    background: var(--surface);
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .tray-item-top {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .tray-q { font-size: 12px; color: var(--text-2); line-height: 1.45; }
+  .tray-foot {
+    padding: 14px 20px;
+    border-top: 1px solid var(--line);
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .saved-btn {
+    height: 28px;
+    padding: 0 9px;
+    border-radius: var(--r-sm);
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--text-2);
+    font-family: var(--mono);
+    font-size: 11px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .saved-btn:hover { color: var(--text); border-color: var(--line-strong); }
+  .saved-btn.has-items { border-color: var(--accent-line); color: var(--accent); background: var(--accent-soft); }
 
   /* Loading state (quiet, no bouncing dots) */
   .loading-bar {
@@ -1246,6 +1607,9 @@
     .user-bubble { max-width: 92%; }
     .answer-card { padding: 14px 16px; }
     .source-title { display: none; }
+    .lib-row { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+    .lib-id { display: none; }
+    .saved-btn .saved-label { display: none; }
     .lat-total { margin-left: 0; }
     .composer-foot { display: none; }
   }
@@ -1272,12 +1636,16 @@
 
   <nav class="nav" role="tablist" aria-label="Primary views">
     <button class="nav-btn" role="tab" data-view="ask" aria-selected="true">Ask</button>
+    <button class="nav-btn" role="tab" data-view="library" aria-selected="false">Library</button>
     <button class="nav-btn" role="tab" data-view="benchmarks" aria-selected="false">Benchmarks</button>
     <button class="nav-btn" role="tab" data-view="architecture" aria-selected="false">Architecture</button>
-    <button class="nav-btn" role="tab" data-view="manage" aria-selected="false">Metrics &amp; Ingest</button>
+    <button class="nav-btn" role="tab" data-view="manage" aria-selected="false">Metrics</button>
   </nav>
 
   <div class="topbar-right">
+    <button class="saved-btn" id="open-tray-btn" type="button" title="Saved revision notes">
+      <span class="saved-label">Saved </span><span id="saved-count">0</span>
+    </button>
     <div class="status" title="Live API health">
       <span class="status-dot" id="status-dot"></span>
       <span id="status-text">checking</span>
@@ -1305,10 +1673,18 @@
       </div>
 
       <div class="rail-group">
+        <div class="rail-label" style="display:flex;justify-content:space-between;align-items:center;">
+          <span>Filter instructor</span>
+          <button type="button" id="rail-open-lib" style="border:none;background:none;color:var(--accent);font-family:var(--mono);font-size:10px;cursor:pointer;padding:0;">Library →</button>
+        </div>
+        <div class="rail-inst-list" id="rail-inst-list"></div>
+      </div>
+
+      <div class="rail-group">
         <div class="rail-label">Try across scripts</div>
-        <button class="rail-sample" data-query="What is precision, recall, and the F-beta score?">
-          <div class="rail-sample-meta"><span>English</span><span>BM25 + Dense</span></div>
-          <div class="rail-sample-q">What is precision, recall, and the F-beta score?</div>
+        <button class="rail-sample" data-query="Compare gradient descent across 3Blue1Brown and Krish Naik">
+          <div class="rail-sample-meta"><span>Multi-hop</span><span>2 instructors</span></div>
+          <div class="rail-sample-q">Compare gradient descent across 3Blue1Brown &amp; Krish Naik</div>
         </button>
         <button class="rail-sample" data-query="Lasso regression feature selection kaise karta hai?">
           <div class="rail-sample-meta"><span>Hinglish</span><span>BM25 + Dense</span></div>
@@ -1317,14 +1693,6 @@
         <button class="rail-sample" data-query="डिसीजन ट्री एन्ट्रॉपी और इन्फॉर्मेशन गेन कैसे काम करता है?">
           <div class="rail-sample-meta"><span>Hindi</span><span>Dense only</span></div>
           <div class="rail-sample-q">डिसीजन ट्री एन्ट्रॉपी और इन्फॉर्मेशन गेन कैसे काम करता है?</div>
-        </button>
-        <button class="rail-sample" data-query="Compare bagging and boosting in ensemble learning">
-          <div class="rail-sample-meta"><span>Multi-hop</span><span>k = 20</span></div>
-          <div class="rail-sample-q">Compare bagging and boosting in ensemble learning</div>
-        </button>
-        <button class="rail-sample" data-query="How does FlashAttention reduce GPU HBM reads?">
-          <div class="rail-sample-meta"><span>Refusal test</span><span>Uncovered</span></div>
-          <div class="rail-sample-q">How does FlashAttention reduce GPU HBM reads?</div>
         </button>
       </div>
 
@@ -1394,19 +1762,19 @@
 
       <div class="composer-wrap">
         <div class="composer-inner">
+          <div class="scope-bar" id="scope-bar" aria-label="Active lecture scope"></div>
           <div class="composer-box">
-            <textarea id="question" rows="1" placeholder="Ask about regression, SVM, decision trees, or paste a Hindi query"></textarea>
+            <textarea id="question" rows="1" placeholder="Ask across 107 lectures in English, Hinglish, or Hindi"></textarea>
             <div class="composer-bar">
               <span class="script-indicator" id="script-indicator">Latin script → BM25 + Dense RRF</span>
+              <button type="button" class="toggle-pill active" id="diversify-toggle" title="Spread top-3 evidence across distinct lectures when multiple match">Spread lectures</button>
               <div class="k-control">
-                <label for="instructor-select">Instructor</label>
-                <select id="instructor-select" class="k-select" aria-label="Filter by instructor">
-                  <option value="all" selected>All (5)</option>
-                  <option value="Krish Naik">Krish Naik</option>
-                  <option value="StatQuest">StatQuest</option>
-                  <option value="3Blue1Brown">3Blue1Brown</option>
-                  <option value="CampusX">CampusX</option>
-                  <option value="MIT OCW">MIT OCW</option>
+                <label for="lang-select">Reply</label>
+                <select id="lang-select" class="k-select" aria-label="Response language">
+                  <option value="en" selected>EN</option>
+                  <option value="auto">Auto</option>
+                  <option value="hinglish">Hinglish</option>
+                  <option value="hi">Hindi</option>
                 </select>
               </div>
               <div class="k-control">
@@ -1430,6 +1798,46 @@
         </div>
       </div>
     </main>
+  </div>
+</section>
+
+<!-- VIEW 2: LECTURE LIBRARY -->
+<section class="view" id="view-library" role="tabpanel">
+  <div class="view-scroll">
+    <div class="container">
+      <div class="page-head">
+        <div>
+          <h1>Lecture library</h1>
+          <p id="lib-summary">Browse all 107 indexed lectures across 5 instructors and 3 languages. Pin 1 or more lectures to scope your questions directly inside them.</p>
+        </div>
+      </div>
+
+      <div class="lib-toolbar">
+        <div class="lib-search-row">
+          <input id="lib-search" class="lib-search" type="search" placeholder="Search lecture titles, subjects, instructors, or IDs (e.g. backpropagation, sq_01, MIT OCW)">
+          <button type="button" class="btn-secondary" id="lib-reset-btn" style="height:38px;">Reset</button>
+        </div>
+        <div class="lib-filters" id="lib-inst-chips"></div>
+        <div class="lib-filters" id="lib-lang-chips">
+          <button type="button" class="seg-btn active" data-lang="all">All languages</button>
+          <button type="button" class="seg-btn" data-lang="en">EN</button>
+          <button type="button" class="seg-btn" data-lang="hi">HI</button>
+          <button type="button" class="seg-btn" data-lang="hi-en">HI-EN</button>
+        </div>
+      </div>
+
+      <div id="lib-list">
+        <div class="panel" style="font-size:13px;color:var(--text-3);">Loading lecture catalog from API…</div>
+      </div>
+
+      <div class="pin-bar" id="pin-bar">
+        <span class="mono" style="font-size:12px;color:var(--text);" id="pin-bar-text">0 lectures pinned</span>
+        <div style="display:flex;gap:8px;">
+          <button type="button" class="btn-secondary" id="pin-clear-btn" style="height:32px;font-size:12px;">Clear</button>
+          <button type="button" class="btn-primary" id="pin-ask-btn" style="height:32px;font-size:12px;">Ask scoped question</button>
+        </div>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -1703,8 +2111,8 @@
           </div>
           <div class="pipe-step">
             <span class="pipe-num">08</span>
-            <div class="pipe-title">Observability</div>
-            <div class="pipe-desc">LangSmith traces, <span class="mono">/metrics</span> p50/p95 histograms, MLflow tracking, and GitHub Actions CI eval gate.</div>
+            <div class="pipe-title">Multi-lecture UX &amp; API</div>
+            <div class="pipe-desc"><span class="mono">GET /lectures</span>, multi-instructor &amp; pinned <span class="mono">lecture_ids</span> scoping, <span class="mono">diversify</span> spread, and lazy YouTube preview.</div>
           </div>
         </div>
       </div>
@@ -1835,6 +2243,20 @@
   </div>
 </section>
 
+<!-- SLIDE-OVER REVISION TRAY -->
+<div class="tray-backdrop" id="tray-backdrop"></div>
+<aside class="tray-drawer" id="tray-drawer" aria-label="Saved revision notes">
+  <div class="tray-head">
+    <h2>Saved revision notes</h2>
+    <button type="button" class="icon-btn" id="close-tray-btn">Close</button>
+  </div>
+  <div class="tray-body" id="tray-body"></div>
+  <div class="tray-foot">
+    <button type="button" class="btn-secondary" id="tray-clear-btn" style="height:34px;font-size:12px;">Clear all</button>
+    <button type="button" class="btn-primary" id="tray-export-btn" style="height:34px;font-size:12px;">Export .md</button>
+  </div>
+</aside>
+
 <script>
 const DEFAULT_API = 'https://ash-myth-rag-project.hf.space';
 let API = (localStorage.getItem('ml_rag_api_url') || DEFAULT_API).replace(/\/+$/, '');
@@ -1926,6 +2348,52 @@ if (window.mermaid) {
   mermaid.initialize({ startOnLoad: false, theme: 'dark' });
 }
 
+/* Multi-lecture scope & Revision Tray state */
+const SAVED_KEY = 'ml_rag_saved_notes_v1';
+const scopeInstructors = new Set();
+const scopeLectures = new Map(); // lecture_id -> lecture metadata
+let scopeLang = 'all';
+let diversifyOn = true;
+let lectureCatalog = [];
+let catalogLoadedFor = '';
+let corpusInstructors = [
+  { name: 'Krish Naik', lectures: 38 },
+  { name: 'MIT OCW', lectures: 30 },
+  { name: 'StatQuest', lectures: 25 },
+  { name: '3Blue1Brown', lectures: 10 },
+  { name: 'CampusX', lectures: 4 }
+];
+let libFilterInst = 'all';
+let libFilterLang = 'all';
+let libSearchTerm = '';
+let savedNotes = [];
+try { savedNotes = JSON.parse(localStorage.getItem(SAVED_KEY) || '[]'); } catch { savedNotes = []; }
+
+function persistNotes() {
+  try { localStorage.setItem(SAVED_KEY, JSON.stringify(savedNotes)); } catch {}
+  updateSavedCount();
+}
+function updateSavedCount() {
+  const el = document.getElementById('saved-count');
+  const btn = document.getElementById('open-tray-btn');
+  if (el) el.textContent = String(savedNotes.length);
+  if (btn) btn.classList.toggle('has-items', savedNotes.length > 0);
+}
+function fmtDuration(sec) {
+  const s = Math.max(0, Number(sec) || 0);
+  const h = Math.floor(s / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  const r = Math.floor(s % 60);
+  return h > 0 ? `${h}h ${String(m).padStart(2, '0')}m` : `${m}:${String(r).padStart(2, '0')}`;
+}
+function extractVideoId(url) {
+  const m = String(url || '').match(/(?:v=|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+  return m ? m[1] : '';
+}
+function noteKey(s) {
+  return `${s.lecture_id || s.number}::${s.timestamp}`;
+}
+
 /* Navigation */
 const navBtns = document.querySelectorAll('.nav-btn');
 const views = document.querySelectorAll('.view');
@@ -1934,14 +2402,17 @@ function switchView(name) {
   views.forEach(v => v.classList.toggle('active', v.id === `view-${name}`));
   window.location.hash = name;
   if (name === 'manage') loadMetrics();
+  if (name === 'library') loadLectures();
 }
 navBtns.forEach(b => b.addEventListener('click', () => switchView(b.dataset.view)));
 const initHash = window.location.hash.replace('#', '');
-if (['ask', 'benchmarks', 'architecture', 'manage'].includes(initHash)) {
+if (['ask', 'library', 'benchmarks', 'architecture', 'manage'].includes(initHash)) {
   switchView(initHash);
 }
+const railOpenLib = document.getElementById('rail-open-lib');
+if (railOpenLib) railOpenLib.addEventListener('click', () => switchView('library'));
 
-/* Health check */
+/* Health & corpus sync */
 const statusDot = document.getElementById('status-dot');
 const statusText = document.getElementById('status-text');
 async function checkHealth() {
@@ -1962,7 +2433,92 @@ async function checkHealth() {
     statusText.textContent = 'offline';
   }
 }
+
+function renderRailInstructors() {
+  const box = document.getElementById('rail-inst-list');
+  if (!box) return;
+  const maxLec = Math.max(1, ...corpusInstructors.map(i => i.lectures));
+  box.innerHTML = corpusInstructors.map(i => {
+    const pct = Math.max(6, Math.round((i.lectures / maxLec) * 100));
+    const active = scopeInstructors.has(i.name);
+    return `
+      <button type="button" class="rail-inst-btn${active ? ' active' : ''}" data-inst="${escHtml(i.name)}">
+        <div class="rail-inst-top"><span>${escHtml(i.name)}</span><span class="mono">${i.lectures}</span></div>
+        <div class="rail-inst-track"><div class="rail-inst-fill" style="width:${pct}%"></div></div>
+      </button>
+    `;
+  }).join('');
+  box.querySelectorAll('.rail-inst-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const name = btn.dataset.inst;
+      if (scopeInstructors.has(name)) scopeInstructors.delete(name);
+      else scopeInstructors.add(name);
+      renderRailInstructors();
+      renderScopeBar();
+    });
+  });
+}
+
+function renderScopeBar() {
+  const bar = document.getElementById('scope-bar');
+  if (!bar) return;
+  const parts = ['<span class="scope-label">Scope</span>'];
+  const hasAny = scopeInstructors.size > 0 || scopeLectures.size > 0 || scopeLang !== 'all';
+  if (!hasAny) {
+    const total = corpusInstructors.reduce((a, b) => a + b.lectures, 0);
+    parts.push(`<button type="button" class="scope-all" id="scope-open-all">All ${total} lectures</button>`);
+  } else {
+    scopeInstructors.forEach(name => {
+      parts.push(`<span class="scope-chip">${escHtml(name)}<button type="button" data-rm-inst="${escHtml(name)}" aria-label="Remove ${escHtml(name)}">×</button></span>`);
+    });
+    if (scopeLang !== 'all') {
+      parts.push(`<span class="scope-chip">lang: ${escHtml(scopeLang.toUpperCase())}<button type="button" id="scope-rm-lang" aria-label="Remove language filter">×</button></span>`);
+    }
+    scopeLectures.forEach((meta, lid) => {
+      const short = String(meta.title || lid).length > 26 ? String(meta.title).slice(0, 25) + '…' : (meta.title || lid);
+      parts.push(`<span class="scope-chip pinned" title="${escHtml(meta.title || lid)}">${escHtml(meta.number || lid)} · ${escHtml(short)}<button type="button" data-rm-lec="${escHtml(lid)}" aria-label="Unpin ${escHtml(lid)}">×</button></span>`);
+    });
+    parts.push(`<button type="button" class="scope-all" id="scope-clear-all">Reset</button>`);
+  }
+  parts.push(`<button type="button" class="scope-browse" id="scope-browse-btn">+ Library</button>`);
+  bar.innerHTML = parts.join('');
+
+  const openAll = document.getElementById('scope-open-all');
+  if (openAll) openAll.addEventListener('click', () => switchView('library'));
+  const browse = document.getElementById('scope-browse-btn');
+  if (browse) browse.addEventListener('click', () => switchView('library'));
+  const clr = document.getElementById('scope-clear-all');
+  if (clr) clr.addEventListener('click', () => {
+    scopeInstructors.clear();
+    scopeLectures.clear();
+    scopeLang = 'all';
+    renderRailInstructors();
+    renderScopeBar();
+    updatePinBar();
+    if (document.getElementById('view-library').classList.contains('active')) renderLibrary();
+  });
+  const rmLang = document.getElementById('scope-rm-lang');
+  if (rmLang) rmLang.addEventListener('click', () => { scopeLang = 'all'; renderScopeBar(); });
+  bar.querySelectorAll('[data-rm-inst]').forEach(b => {
+    b.addEventListener('click', () => {
+      scopeInstructors.delete(b.dataset.rmInst);
+      renderRailInstructors();
+      renderScopeBar();
+    });
+  });
+  bar.querySelectorAll('[data-rm-lec]').forEach(b => {
+    b.addEventListener('click', () => {
+      scopeLectures.delete(b.dataset.rmLec);
+      renderScopeBar();
+      updatePinBar();
+      renderLibrary();
+    });
+  });
+}
+
 async function loadCorpusInfo() {
+  renderRailInstructors();
+  renderScopeBar();
   try {
     const r = await fetch(`${API}/corpus`);
     if (!r.ok) return;
@@ -1970,19 +2526,263 @@ async function loadCorpusInfo() {
     const lecEl = document.getElementById('rail-lectures');
     const chkEl = document.getElementById('rail-chunks');
     const heroEl = document.getElementById('hero-title');
-    const sel = document.getElementById('instructor-select');
-    const nInst = (info.instructors || []).length;
+    if (Array.isArray(info.instructors) && info.instructors.length > 0) {
+      corpusInstructors = info.instructors;
+    }
+    const nInst = corpusInstructors.length;
     if (lecEl) lecEl.textContent = nInst > 1 ? `${info.total_lectures} (${nInst} instructors)` : `${info.total_lectures} (Krish Naik)`;
     if (chkEl) chkEl.textContent = Number(info.total_chunks || 0).toLocaleString();
     if (heroEl) heroEl.textContent = nInst > 1 ? `Ask across ${info.total_lectures} ML & STEM lectures` : `Ask across ${info.total_lectures} ML lectures`;
-    if (sel && Array.isArray(info.instructors) && info.instructors.length > 0) {
-      const prev = sel.value;
-      sel.innerHTML = `<option value="all">All (${info.instructors.length})</option>` +
-        info.instructors.map(i => `<option value="${escHtml(i.name)}">${escHtml(i.name)} (${i.lectures})</option>`).join('');
-      if ([...sel.options].some(o => o.value === prev)) sel.value = prev;
-    }
+    renderRailInstructors();
+    renderScopeBar();
   } catch {}
 }
+
+/* Lecture library */
+async function loadLectures(force = false) {
+  const box = document.getElementById('lib-list');
+  if (!force && catalogLoadedFor === API && lectureCatalog.length > 0) {
+    renderLibrary();
+    return;
+  }
+  if (box) box.innerHTML = `<div class="panel" style="font-size:13px;color:var(--text-3);">Loading lecture catalog from ${escHtml(API)}/lectures…</div>`;
+  try {
+    const r = await fetch(`${API}/lectures`);
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    const data = await r.json();
+    lectureCatalog = Array.isArray(data.lectures) ? data.lectures : [];
+    catalogLoadedFor = API;
+    const sumEl = document.getElementById('lib-summary');
+    if (sumEl && lectureCatalog.length > 0) {
+      const nInst = new Set(lectureCatalog.map(l => l.instructor)).size;
+      const hrs = (lectureCatalog.reduce((a, b) => a + (b.duration_s || 0), 0) / 3600).toFixed(1);
+      sumEl.textContent = `Browse ${lectureCatalog.length} indexed lectures (${hrs} hrs) across ${nInst} instructors. Pin 1 or more lectures to scope questions directly inside them.`;
+    }
+    renderLibrary();
+  } catch (err) {
+    if (box) box.innerHTML = `<div class="callout">Unable to load <span class="mono">/lectures</span> from <span class="mono">${escHtml(API)}</span> (${escHtml(err.message)}). The live Space may still be restarting — try again in a moment.</div>`;
+  }
+}
+
+function updatePinBar() {
+  const bar = document.getElementById('pin-bar');
+  const txt = document.getElementById('pin-bar-text');
+  if (!bar || !txt) return;
+  const n = scopeLectures.size;
+  bar.classList.toggle('show', n > 0);
+  txt.textContent = n === 1 ? '1 lecture pinned to Ask scope' : `${n} lectures pinned to Ask scope`;
+}
+
+function renderLibrary() {
+  const box = document.getElementById('lib-list');
+  const instWrap = document.getElementById('lib-inst-chips');
+  if (!box || !instWrap) return;
+
+  if (lectureCatalog.length === 0) {
+    updatePinBar();
+    return;
+  }
+  const counts = {};
+  lectureCatalog.forEach(l => { counts[l.instructor] = (counts[l.instructor] || 0) + 1; });
+  const instNames = Object.keys(counts).sort((a, b) => counts[b] - counts[a]);
+  instWrap.innerHTML = `<button type="button" class="seg-btn${libFilterInst === 'all' ? ' active' : ''}" data-inst="all">All (${lectureCatalog.length})</button>` +
+    instNames.map(n => `<button type="button" class="seg-btn${libFilterInst === n ? ' active' : ''}" data-inst="${escHtml(n)}">${escHtml(n)} (${counts[n]})</button>`).join('');
+  instWrap.querySelectorAll('.seg-btn').forEach(b => {
+    b.addEventListener('click', () => { libFilterInst = b.dataset.inst; renderLibrary(); });
+  });
+
+  const q = libSearchTerm.trim().toLowerCase();
+  const filtered = lectureCatalog.filter(l => {
+    if (libFilterInst !== 'all' && l.instructor !== libFilterInst) return false;
+    if (libFilterLang !== 'all' && String(l.source_language || '').toLowerCase() !== libFilterLang) return false;
+    if (q) {
+      const hay = `${l.title} ${l.instructor} ${l.subject} ${l.course} ${l.lecture_id} ${l.number}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
+  if (filtered.length === 0) {
+    box.innerHTML = `<div class="panel" style="font-size:13px;color:var(--text-3);">No lectures match your filter. Try clearing the search or switching language.</div>`;
+    updatePinBar();
+    return;
+  }
+
+  const groups = new Map();
+  filtered.forEach(l => {
+    if (!groups.has(l.instructor)) groups.set(l.instructor, []);
+    groups.get(l.instructor).push(l);
+  });
+
+  box.innerHTML = [...groups.entries()].map(([inst, items]) => {
+    const hrs = (items.reduce((a, b) => a + (b.duration_s || 0), 0) / 3600).toFixed(2);
+    const note = inst === 'MIT OCW' ? ' · CC-licensed Physics, Bio, Chem & Numerical Methods' : '';
+    const rowsHtml = items.map(l => {
+      const pinned = scopeLectures.has(l.lecture_id);
+      const isYt = l.url && /youtube\.com|youtu\.be/i.test(l.url);
+      return `
+        <div class="lib-row${pinned ? ' pinned' : ''}">
+          <span class="lib-id">${escHtml(l.number)}</span>
+          <div class="lib-info">
+            <div class="lib-title" title="${escHtml(l.title)}">${escHtml(l.title)}</div>
+            <div class="lib-sub">
+              <span>${escHtml(l.subject || l.course || '')}</span>
+              <span class="source-lang">${escHtml(l.source_language || 'en')}</span>
+              <span>${fmtDuration(l.duration_s)}</span>
+              <span>${l.chunks} seg</span>
+            </div>
+          </div>
+          <div class="lib-actions">
+            <button type="button" class="icon-btn lib-pin-btn" data-lid="${escHtml(l.lecture_id)}">${pinned ? 'Pinned' : 'Pin'}</button>
+            <button type="button" class="icon-btn lib-ask-btn" data-lid="${escHtml(l.lecture_id)}">Ask</button>
+            ${l.url ? `<a class="icon-btn" href="${escHtml(l.url)}" target="_blank" rel="noopener">${isYt ? 'YouTube' : 'OCW'}</a>` : ''}
+          </div>
+        </div>
+      `;
+    }).join('');
+    return `
+      <div class="lib-group">
+        <div class="lib-group-head">
+          <h3>${escHtml(inst)}</h3>
+          <span class="lib-group-meta">${items.length} lectures · ${hrs} hrs${escHtml(note)}</span>
+        </div>
+        ${rowsHtml}
+      </div>
+    `;
+  }).join('');
+
+  box.querySelectorAll('.lib-pin-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const lid = btn.dataset.lid;
+      const meta = lectureCatalog.find(x => x.lecture_id === lid);
+      if (!meta) return;
+      if (scopeLectures.has(lid)) scopeLectures.delete(lid);
+      else if (scopeLectures.size < 10) scopeLectures.set(lid, meta);
+      renderScopeBar();
+      renderLibrary();
+    });
+  });
+  box.querySelectorAll('.lib-ask-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const lid = btn.dataset.lid;
+      const meta = lectureCatalog.find(x => x.lecture_id === lid);
+      if (!meta) return;
+      scopeInstructors.clear();
+      scopeLang = 'all';
+      scopeLectures.clear();
+      scopeLectures.set(lid, meta);
+      renderRailInstructors();
+      renderScopeBar();
+      updatePinBar();
+      switchView('ask');
+      document.getElementById('question').focus();
+    });
+  });
+  updatePinBar();
+}
+
+const libSearchEl = document.getElementById('lib-search');
+if (libSearchEl) {
+  libSearchEl.addEventListener('input', () => { libSearchTerm = libSearchEl.value; renderLibrary(); });
+}
+document.querySelectorAll('#lib-lang-chips .seg-btn').forEach(b => {
+  b.addEventListener('click', () => {
+    document.querySelectorAll('#lib-lang-chips .seg-btn').forEach(x => x.classList.remove('active'));
+    b.classList.add('active');
+    libFilterLang = b.dataset.lang;
+    renderLibrary();
+  });
+});
+const libReset = document.getElementById('lib-reset-btn');
+if (libReset) libReset.addEventListener('click', () => {
+  libFilterInst = 'all';
+  libFilterLang = 'all';
+  libSearchTerm = '';
+  if (libSearchEl) libSearchEl.value = '';
+  document.querySelectorAll('#lib-lang-chips .seg-btn').forEach(x => x.classList.toggle('active', x.dataset.lang === 'all'));
+  renderLibrary();
+});
+const pinClear = document.getElementById('pin-clear-btn');
+if (pinClear) pinClear.addEventListener('click', () => {
+  scopeLectures.clear();
+  renderScopeBar();
+  renderLibrary();
+});
+const pinAsk = document.getElementById('pin-ask-btn');
+if (pinAsk) pinAsk.addEventListener('click', () => {
+  switchView('ask');
+  document.getElementById('question').focus();
+});
+
+/* Revision tray */
+const trayBackdrop = document.getElementById('tray-backdrop');
+const trayDrawer = document.getElementById('tray-drawer');
+function openTray() {
+  renderTray();
+  trayBackdrop.classList.add('open');
+  trayDrawer.classList.add('open');
+}
+function closeTray() {
+  trayBackdrop.classList.remove('open');
+  trayDrawer.classList.remove('open');
+}
+function renderTray() {
+  const body = document.getElementById('tray-body');
+  if (!body) return;
+  if (savedNotes.length === 0) {
+    body.innerHTML = `<div style="font-size:13px;color:var(--text-3);line-height:1.6;">No saved moments yet. Click <strong>Save</strong> on any retrieved evidence card in the Ask tab to collect timestamps for revision.</div>`;
+    return;
+  }
+  body.innerHTML = savedNotes.map((n, idx) => {
+    const isYt = n.url && /youtube\.com|youtu\.be/i.test(n.url);
+    return `
+      <div class="tray-item">
+        <div class="tray-item-top">
+          <span class="timecode">${escHtml(n.timestamp)}</span>
+          <span class="source-vid">Video ${escHtml(n.number)}</span>
+          ${n.instructor ? `<span class="source-inst">${escHtml(n.instructor)}</span>` : ''}
+        </div>
+        <div style="font-size:12.5px;color:var(--text);">${escHtml(n.title || '')}</div>
+        ${n.query ? `<div class="tray-q">Q: ${escHtml(n.query)}</div>` : ''}
+        <div style="display:flex;gap:6px;margin-top:4px;">
+          ${n.url ? `<a class="icon-btn" href="${escHtml(n.url)}" target="_blank" rel="noopener">${isYt ? 'Watch' : 'Source'}</a>` : ''}
+          <button type="button" class="icon-btn tray-rm" data-idx="${idx}">Remove</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+  body.querySelectorAll('.tray-rm').forEach(b => {
+    b.addEventListener('click', () => {
+      savedNotes.splice(Number(b.dataset.idx), 1);
+      persistNotes();
+      renderTray();
+    });
+  });
+}
+document.getElementById('open-tray-btn').addEventListener('click', openTray);
+document.getElementById('close-tray-btn').addEventListener('click', closeTray);
+trayBackdrop.addEventListener('click', closeTray);
+document.getElementById('tray-clear-btn').addEventListener('click', () => {
+  savedNotes = [];
+  persistNotes();
+  renderTray();
+});
+document.getElementById('tray-export-btn').addEventListener('click', () => {
+  if (savedNotes.length === 0) return;
+  const md = [
+    '# ML Lecture RAG — Saved Revision Notes',
+    '',
+    ...savedNotes.map(n => `- **[Video ${n.number} · ${n.timestamp}]** (${n.instructor || 'Unknown'}) — ${n.title || ''}${n.url ? ` ([link](${n.url}))` : ''}\n  - Query: ${n.query || '—'}`)
+  ].join('\n');
+  const blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'ml-lecture-revision-notes.md';
+  a.click();
+  URL.revokeObjectURL(a.href);
+});
+
+updateSavedCount();
 checkHealth();
 loadCorpusInfo();
 
@@ -2108,8 +2908,15 @@ const sendBtn = document.getElementById('send-btn');
 const stopBtn = document.getElementById('stop-btn');
 const clearBtn = document.getElementById('clear-btn');
 const kSelect = document.getElementById('k-select');
-const instSelect = document.getElementById('instructor-select');
+const langSelect = document.getElementById('lang-select');
+const diversifyToggle = document.getElementById('diversify-toggle');
 const scriptIndicator = document.getElementById('script-indicator');
+if (diversifyToggle) {
+  diversifyToggle.addEventListener('click', () => {
+    diversifyOn = !diversifyOn;
+    diversifyToggle.classList.toggle('active', diversifyOn);
+  });
+}
 
 function updateScriptIndicator() {
   const val = qInput.value;
@@ -2151,11 +2958,61 @@ function runQuickQuery(q) {
   send();
 }
 
+function normVid(v) {
+  const s = String(v || '').trim();
+  return /^\d+$/.test(s) ? String(parseInt(s, 10)) : s.toLowerCase();
+}
+function normTs(t) {
+  const m = String(t || '').match(/(\d{1,3})\s*(?:m|min)\s*(\d{1,2})\s*(?:s|sec)?|(\d{1,2}):(\d{2})/i);
+  if (!m) return String(t || '').toLowerCase().trim();
+  return m[1] !== undefined ? `${parseInt(m[1], 10)}m${String(parseInt(m[2], 10)).padStart(2, '0')}s` : `${parseInt(m[3], 10)}m${String(parseInt(m[4], 10)).padStart(2, '0')}s`;
+}
+function linkifyInlineCitations(card, sources, hallucinated, onJump) {
+  const srcKeys = new Set((sources || []).map(s => `${normVid(s.number)}|${normTs(s.timestamp)}`));
+  const badKeys = new Set((hallucinated || []).map(p => `${normVid(p[0])}|${normTs(p[1])}`));
+  const citeRe = /\[Video\s+(\w+)\s*\|\s*([0-9]{1,3}m[0-9]{2}s|[0-9]{1,2}:[0-9]{2})\]/gi;
+  const walker = document.createTreeWalker(card, NodeFilter.SHOW_TEXT, {
+    acceptNode(node) {
+      const p = node.parentElement;
+      if (!p || p.closest('code, pre, .katex, button')) return NodeFilter.FILTER_REJECT;
+      return citeRe.test(node.nodeValue) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
+    }
+  });
+  const nodes = [];
+  let cur;
+  while ((cur = walker.nextNode())) {
+    citeRe.lastIndex = 0;
+    nodes.push(cur);
+  }
+  nodes.forEach(node => {
+    const txt = node.nodeValue;
+    const frag = document.createDocumentFragment();
+    let last = 0;
+    citeRe.lastIndex = 0;
+    let m;
+    while ((m = citeRe.exec(txt)) !== null) {
+      if (m.index > last) frag.appendChild(document.createTextNode(txt.slice(last, m.index)));
+      const key = `${normVid(m[1])}|${normTs(m[2])}`;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      const isBad = badKeys.has(key) || (srcKeys.size > 0 && !srcKeys.has(key));
+      btn.className = `inline-cite${isBad ? ' unverified' : ''}`;
+      btn.textContent = `${m[1]} · ${normTs(m[2])}`;
+      btn.title = isBad ? 'Citation timestamp not verified in retrieved context' : 'Jump to source excerpt';
+      if (!isBad) btn.addEventListener('click', () => onJump(key));
+      frag.appendChild(btn);
+      last = m.index + m[0].length;
+    }
+    if (last < txt.length) frag.appendChild(document.createTextNode(txt.slice(last)));
+    node.replaceWith(frag);
+  });
+}
+
 function renderAssistantTurn(turn, queryText, data) {
   const wrap = document.createElement('div');
   wrap.className = 'assistant-turn';
 
-  // Signal strip: route + script-gated mode + citation verification
+  // Signal strip: route + script-gated mode + diversity + citation verification
   const strip = document.createElement('div');
   strip.className = 'signal-strip';
   const tags = [];
@@ -2166,6 +3023,13 @@ function renderAssistantTurn(turn, queryText, data) {
       ? `<span class="tag amber">Dense only</span>`
       : `<span class="tag">BM25 + Dense RRF</span>`
   );
+  if (data.response_lang && data.response_lang !== 'en') {
+    tags.push(`<span class="tag">${escHtml(data.response_lang)} reply</span>`);
+  }
+  const uniqInst = [...new Set((data.sources || []).map(s => s.instructor).filter(Boolean))];
+  if (uniqInst.length > 1) {
+    tags.push(`<span class="tag">${uniqInst.length} instructors</span>`);
+  }
   const cc = data.citation_check;
   if (cc && cc.total_citations > 0) {
     const ok = (cc.hallucinated_citations || []).length === 0;
@@ -2212,43 +3076,117 @@ function renderAssistantTurn(turn, queryText, data) {
   }
 
   // Evidence sources drawer
+  const srcCardByKey = new Map();
   if (data.sources && data.sources.length > 0) {
     const srcWrap = document.createElement('div');
     srcWrap.className = 'sources-wrap';
-    srcWrap.innerHTML = `<div class="sources-head"><span>Retrieved evidence (${data.sources.length})</span><span class="mono">±30 s window</span></div>`;
+    const instSummary = uniqInst.length > 0 ? uniqInst.join(', ') : '±30 s window';
+    srcWrap.innerHTML = `<div class="sources-head"><span>Retrieved evidence (${data.sources.length})</span><span class="mono">${escHtml(instSummary)}</span></div>`;
     const list = document.createElement('div');
     list.className = 'source-list';
 
     data.sources.forEach(s => {
       const rawUrl = (s.url && /^https?:\/\//i.test(s.url)) ? s.url : ytUrl(s.number, s.timestamp);
       const isYt = rawUrl && /youtube\.com|youtu\.be/i.test(rawUrl);
+      const vid = s.video_id || (isYt ? extractVideoId(rawUrl) : '');
+      const startSec = Number.isFinite(s.start_sec) ? s.start_sec : tsToSecs(s.timestamp);
       const inst = s.instructor ? `<span class="source-inst">${escHtml(s.instructor)}</span>` : '';
+      const langTag = s.source_language ? `<span class="source-lang">${escHtml(s.source_language)}</span>` : '';
+      const key = `${normVid(s.number)}|${normTs(s.timestamp)}`;
+      const isSaved = savedNotes.some(n => noteKey(n) === noteKey(s));
+
       const item = document.createElement('div');
       item.className = 'source-item';
+      item.dataset.citeKey = key;
       item.innerHTML = `
         <div class="source-row">
           <span class="timecode">${escHtml(s.timestamp)}</span>
           <div class="source-meta">
             <span class="source-vid">Video ${escHtml(s.number)}</span>
             ${inst}
+            ${langTag}
             <span class="source-title">${escHtml(s.title || '')}</span>
           </div>
           <div class="source-actions">
             <button type="button" class="icon-btn toggle-excerpt">Excerpt</button>
-            ${rawUrl ? `<a class="icon-btn" href="${escHtml(rawUrl)}" target="_blank" rel="noopener">${isYt ? 'Watch' : 'Source'}</a>` : ''}
+            ${vid ? `<button type="button" class="icon-btn toggle-preview">Preview</button>` : ''}
+            ${rawUrl ? `<a class="icon-btn" href="${escHtml(rawUrl)}" target="_blank" rel="noopener">${isYt ? 'Watch' : 'OCW'}</a>` : ''}
+            <button type="button" class="icon-btn ask-in-lec" title="Pin this lecture to Ask scope">Focus</button>
+            <button type="button" class="icon-btn save-note">${isSaved ? 'Saved' : 'Save'}</button>
           </div>
         </div>
         <div class="source-excerpt">${escHtml(s.text || 'No excerpt available')}</div>
+        ${vid ? `<div class="source-preview"></div>` : ''}
       `;
       item.querySelector('.toggle-excerpt').addEventListener('click', (e) => {
         const open = item.classList.toggle('open');
         e.currentTarget.textContent = open ? 'Hide' : 'Excerpt';
       });
+      const prevBtn = item.querySelector('.toggle-preview');
+      if (prevBtn) {
+        prevBtn.addEventListener('click', () => {
+          const box = item.querySelector('.source-preview');
+          const open = item.classList.toggle('preview-open');
+          if (open) {
+            box.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(vid)}?start=${startSec}&autoplay=1&rel=0" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen loading="lazy"></iframe>`;
+            prevBtn.textContent = 'Close';
+          } else {
+            box.innerHTML = '';
+            prevBtn.textContent = 'Preview';
+          }
+        });
+      }
+      item.querySelector('.ask-in-lec').addEventListener('click', () => {
+        const lid = String(s.lecture_id || s.number);
+        scopeInstructors.clear();
+        scopeLang = 'all';
+        scopeLectures.clear();
+        scopeLectures.set(lid, { lecture_id: lid, number: s.number, title: s.title, instructor: s.instructor });
+        renderRailInstructors();
+        renderScopeBar();
+        updatePinBar();
+        qInput.focus();
+      });
+      item.querySelector('.save-note').addEventListener('click', (e) => {
+        const nk = noteKey(s);
+        const idx = savedNotes.findIndex(n => noteKey(n) === nk);
+        if (idx >= 0) {
+          savedNotes.splice(idx, 1);
+          e.currentTarget.textContent = 'Save';
+        } else {
+          savedNotes.unshift({
+            lecture_id: s.lecture_id || s.number,
+            number: s.number,
+            title: s.title,
+            instructor: s.instructor || '',
+            timestamp: s.timestamp,
+            url: rawUrl || '',
+            query: queryText
+          });
+          e.currentTarget.textContent = 'Saved';
+        }
+        persistNotes();
+      });
+      srcCardByKey.set(key, item);
       list.appendChild(item);
     });
     srcWrap.appendChild(list);
     wrap.appendChild(srcWrap);
   }
+
+  // Convert inline [Video X | MMmSSs] citations into jump-to-source chips
+  linkifyInlineCitations(card, data.sources, cc && cc.hallucinated_citations, (key) => {
+    const target = srcCardByKey.get(key);
+    if (!target) return;
+    target.classList.add('open');
+    const exBtn = target.querySelector('.toggle-excerpt');
+    if (exBtn) exBtn.textContent = 'Hide';
+    target.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    target.classList.remove('flash');
+    void target.offsetWidth;
+    target.classList.add('flash');
+    setTimeout(() => target.classList.remove('flash'), 1600);
+  });
 
   turn.appendChild(wrap);
 }
@@ -2276,16 +3214,20 @@ async function send() {
   scrollBottom();
 
   try {
-    const instVal = instSelect ? instSelect.value : 'all';
+    const payload = {
+      question: q,
+      k: Number(kSelect.value),
+      diversify: diversifyOn,
+      response_lang: langSelect ? langSelect.value : 'en',
+      history: history.slice(-8)
+    };
+    if (scopeInstructors.size > 0) payload.instructors = [...scopeInstructors];
+    if (scopeLectures.size > 0) payload.lecture_ids = [...scopeLectures.keys()];
+    if (scopeLang !== 'all') payload.source_language = scopeLang;
     const r = await fetch(`${API}/ask`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        question: q,
-        k: Number(kSelect.value),
-        instructor: instVal !== 'all' ? instVal : null,
-        history: history.slice(-8)
-      }),
+      body: JSON.stringify(payload),
       signal: activeAbort.signal
     });
     const data = await r.json();
@@ -2325,6 +3267,7 @@ document.getElementById('save-api-btn').addEventListener('click', () => {
   localStorage.setItem('ml_rag_api_url', API);
   checkHealth();
   loadCorpusInfo();
+  catalogLoadedFor = '';
   loadMetrics();
 });
 document.getElementById('reset-api-btn').addEventListener('click', () => {
@@ -2333,6 +3276,7 @@ document.getElementById('reset-api-btn').addEventListener('click', () => {
   localStorage.removeItem('ml_rag_api_url');
   checkHealth();
   loadCorpusInfo();
+  catalogLoadedFor = '';
   loadMetrics();
 });
 document.getElementById('refresh-metrics-btn').addEventListener('click', loadMetrics);
