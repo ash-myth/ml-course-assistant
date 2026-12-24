@@ -3,305 +3,1822 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ML Course Assistant</title>
-<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/mermaid@9.4.3/dist/mermaid.min.js"></script>
-<script>mermaid.initialize({ startOnLoad: false, theme: 'dark' });</script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=Instrument+Serif:ital@0;1&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
-<style>
-  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+<title>ML Lecture RAG — Multilingual Lecture Search</title>
+<meta name="description" content="Cross-lingual video lecture RAG over Hindi ML lectures with fine-tuned multilingual-e5-small, script-gated BM25 RRF, mmarco reranking, and verified timestamp citations.">
 
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500&family=Noto+Sans+Devanagari:wght@400;500&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@9.4.3/dist/mermaid.min.js"></script>
+
+<style>
+  /* Graphite dark ramp + single restrained amber instrument accent */
   :root {
-    --bg: #080808;
-    --surface: #0f0f0f;
-    --surface2: #141414;
-    --border: #1e1e1e;
-    --border2: #252525;
-    --accent: #c8f542;
-    --accent-dim: #8aaa2a;
-    --text: #e2e2e2;
-    --text-dim: #888;
-    --text-muted: #555;
-    --mono: 'DM Mono', monospace;
-    --sans: 'DM Sans', sans-serif;
-    --serif: 'Instrument Serif', serif;
+    --bg-deep: #0f0f10;
+    --bg: #141415;
+    --surface: #19191b;
+    --raised: #232325;
+    --raised-hover: #2a2a2d;
+    --line: rgba(237, 237, 237, 0.08);
+    --line-strong: rgba(237, 237, 237, 0.14);
+
+    --text: #ededed;
+    --text-2: #a1a1a6;
+    --text-3: #85858b;
+
+    --accent: #d99a3b;
+    --accent-soft: rgba(217, 154, 59, 0.12);
+    --accent-line: rgba(217, 154, 59, 0.32);
+    --pos: #4cc38a;
+    --pos-soft: rgba(76, 195, 138, 0.12);
+    --neg: #e5484d;
+    --neg-soft: rgba(229, 72, 77, 0.12);
+    --info: #78a9ff;
+
+    --sans: 'IBM Plex Sans', 'Noto Sans Devanagari', -apple-system, BlinkMacSystemFont, sans-serif;
+    --mono: 'IBM Plex Mono', 'Noto Sans Devanagari', ui-monospace, SFMono-Regular, monospace;
+
+    --r-xs: 4px;
+    --r-sm: 6px;
+    --r-md: 8px;
+    --r-lg: 12px;
+    --r-xl: 16px;
+
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
   }
 
-  html, body { height: 100%; background: var(--bg); color: var(--text); font-family: var(--sans); font-size: 15px; line-height: 1.6; -webkit-font-smoothing: antialiased; }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
-  body { display: flex; flex-direction: column; height: 100vh; height: 100dvh; overflow: hidden; }
+  html, body {
+    height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 14px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
 
-  header {
+  body {
+    display: flex;
+    flex-direction: column;
+    min-height: 100dvh;
+    width: 100%;
+    max-width: 100vw;
+    overflow: hidden;
+  }
+
+  button, input, textarea, select { font: inherit; color: inherit; }
+
+  a { color: var(--text); text-decoration: none; }
+  a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+  .num { font-variant-numeric: tabular-nums; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); }
+
+  /* Scrollbars */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: rgba(237, 237, 237, 0.12); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: rgba(237, 237, 237, 0.2); }
+
+  /* Top Bar */
+  .topbar {
+    height: 56px;
     flex-shrink: 0;
-    padding: 1.25rem 2rem;
-    border-bottom: 1px solid var(--border);
+    background: var(--bg-deep);
+    border-bottom: 1px solid var(--line);
+    padding: 0 24px;
     display: flex;
     align-items: center;
-    gap: 1rem;
+    gap: 20px;
+    z-index: 20;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    flex-shrink: 0;
+  }
+
+  .brand-mark {
+    width: 24px;
+    height: 24px;
+    border-radius: var(--r-sm);
+    background: var(--surface);
+    border: 1px solid var(--line-strong);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--accent);
+    flex-shrink: 0;
+  }
+
+  .brand-name {
+    font-size: 15px;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    color: var(--text);
+    white-space: nowrap;
+  }
+
+  .nav {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    height: 36px;
+    padding: 2px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--r-md);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .nav::-webkit-scrollbar { display: none; }
+
+  .nav-btn {
+    height: 30px;
+    padding: 0 12px;
+    border: none;
+    border-radius: var(--r-sm);
+    background: transparent;
+    color: var(--text-2);
+    font-size: 13px;
+    font-weight: 400;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color 140ms var(--ease), color 140ms var(--ease);
+  }
+  .nav-btn:hover { color: var(--text); }
+  .nav-btn[aria-selected="true"] {
+    background: var(--raised);
+    color: var(--text);
+    font-weight: 500;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  }
+
+  .topbar-right {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-shrink: 0;
+  }
+
+  .status {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--text-3);
+    white-space: nowrap;
+  }
+
+  .status-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--text-3);
+    flex-shrink: 0;
+  }
+  .status-dot.online { background: var(--pos); }
+  .status-dot.offline { background: var(--neg); }
+
+  .top-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 32px;
+    padding: 0 10px;
+    border-radius: var(--r-md);
+    border: 1px solid var(--line);
+    color: var(--text-2);
+    font-size: 12px;
+    transition: color 140ms var(--ease), border-color 140ms var(--ease), background-color 140ms var(--ease);
+  }
+  .top-link:hover {
+    color: var(--text);
+    border-color: var(--line-strong);
+    background: var(--surface);
+  }
+
+  /* Views */
+  .view {
+    display: none;
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+  }
+  .view.active {
+    display: flex;
+    animation: viewIn 220ms var(--ease);
+  }
+  @keyframes viewIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .view-scroll {
+    flex: 1;
+    min-width: 0;
+    width: 100%;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: 32px 24px 64px;
+  }
+
+  .container {
+    max-width: 1200px;
+    margin: 0 auto;
+    width: 100%;
+    min-width: 0;
+  }
+
+  /* Ask Workbench Layout */
+  .ask-shell {
+    display: grid;
+    grid-template-columns: 272px minmax(0, 1fr);
+    width: 100%;
+    min-height: 0;
+    flex: 1;
+  }
+
+  .ask-rail {
+    background: var(--bg-deep);
+    border-right: 1px solid var(--line);
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    overflow-y: auto;
+  }
+
+  .rail-group { display: flex; flex-direction: column; gap: 4px; }
+  .rail-label {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-3);
+    padding: 0 8px 4px;
+  }
+
+  .rail-kv {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 28px;
+    padding: 0 8px;
+    border-radius: var(--r-sm);
+    font-size: 13px;
+    color: var(--text-2);
+  }
+  .rail-kv .mono { color: var(--text); font-size: 12px; }
+
+  .rail-sample {
+    width: 100%;
+    text-align: left;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: var(--r-md);
+    padding: 6px 8px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    transition: background-color 140ms var(--ease), border-color 140ms var(--ease);
+  }
+  .rail-sample:hover {
+    background: var(--surface);
+    border-color: var(--line);
+  }
+  .rail-sample-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text-3);
+  }
+  .rail-sample-q {
+    font-size: 13px;
+    line-height: 1.4;
+    color: var(--text-2);
+  }
+  .rail-sample:hover .rail-sample-q { color: var(--text); }
+
+  .rail-links {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .rail-link {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 32px;
+    padding: 0 8px;
+    border-radius: var(--r-sm);
+    font-size: 13px;
+    color: var(--text-2);
+    transition: background-color 140ms var(--ease), color 140ms var(--ease);
+  }
+  .rail-link:hover { background: var(--surface); color: var(--text); }
+  .rail-link svg { color: var(--text-3); flex-shrink: 0; }
+
+  .ask-main {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
     background: var(--bg);
   }
 
-  .logo {
-    width: 28px; height: 28px;
-    border: 1.5px solid var(--accent);
-    border-radius: 4px;
-    display: flex; align-items: center; justify-content: center;
-    font-family: var(--mono); font-size: 0.7rem; color: var(--accent); flex-shrink: 0;
+  .chat-scroll {
+    flex: 1;
+    min-width: 0;
+    width: 100%;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: 28px 32px 24px;
   }
 
-  .header-text h1 { font-family: var(--mono); font-size: 0.85rem; font-weight: 400; color: #fff; letter-spacing: -0.01em; }
-  .header-text p { font-family: var(--mono); font-size: 0.68rem; color: var(--text-muted); margin-top: 0.1rem; }
-
-  .status-dot {
-    margin-left: auto;
-    display: flex; align-items: center; gap: 0.4rem;
-    font-family: var(--mono); font-size: 0.68rem; color: var(--text-muted);
-  }
-
-  .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); animation: pulse 2s infinite; }
-
-  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
-
-  #chat {
-    flex: 1; overflow-y: auto; padding: 2rem;
-    display: flex; flex-direction: column; gap: 1.75rem;
-    max-width: 800px; width: 100%; margin: 0 auto;
-    scroll-behavior: smooth;
-  }
-
-  #chat::-webkit-scrollbar { width: 4px; }
-  #chat::-webkit-scrollbar-track { background: transparent; }
-  #chat::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
-
-  /* empty state */
-  .empty-state { margin: auto; text-align: center; width: 100%; }
-
-  .empty-icon { font-size: 1.8rem; margin-bottom: 1rem; opacity: 0.25; }
-
-  .empty-state h2 {
-    font-family: var(--serif); font-size: 1.6rem; font-weight: 400;
-    font-style: italic; color: #2a2a2a; margin-bottom: 0.4rem;
-  }
-
-  .empty-state .sub {
-    font-family: var(--mono); font-size: 0.68rem;
-    color: var(--text-muted); letter-spacing: 0.08em; margin-bottom: 2rem;
-  }
-
-  /* sample questions */
-  .samples {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 0.5rem;
-    max-width: 580px;
+  .chat-inner {
+    max-width: 780px;
     margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    min-height: 100%;
   }
 
-  .sample-btn {
-    background: var(--surface);
-    border: 1px solid var(--border2);
-    border-radius: 8px;
-    padding: 0.7rem 0.9rem;
-    text-align: left;
-    cursor: pointer;
-    transition: background 0.15s, border-color 0.15s, transform 0.1s;
-    color: var(--text-dim);
-    font-family: var(--sans);
-    font-size: 0.8rem;
-    line-height: 1.4;
+  /* Empty State */
+  .empty {
+    margin: auto 0;
+    padding: 24px 0 32px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
   }
 
-  .sample-btn:hover {
-    background: var(--surface2);
-    border-color: #333;
+  .empty-head h1 {
+    font-size: 32px;
+    font-weight: 500;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
     color: var(--text);
-    transform: translateY(-1px);
   }
 
-  .sample-btn:active { transform: translateY(0); }
+  .empty-head p {
+    margin-top: 12px;
+    max-width: 560px;
+    font-size: 15px;
+    line-height: 1.6;
+    color: var(--text-2);
+  }
 
-  .sample-btn .sample-icon {
-    font-size: 0.75rem;
-    color: var(--accent-dim);
+  .empty-metrics {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .mini-stat {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--r-lg);
+    padding: 16px;
+  }
+  .mini-stat-label { font-size: 12px; color: var(--text-3); }
+  .mini-stat-val {
+    margin-top: 8px;
+    font-size: 28px;
+    font-weight: 500;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    color: var(--text);
+  }
+  .mini-stat-val.accent { color: var(--accent); }
+  .mini-stat-delta {
+    margin-top: 8px;
     font-family: var(--mono);
-    display: block;
-    margin-bottom: 0.25rem;
-    letter-spacing: 0.04em;
+    font-size: 12px;
+    color: var(--text-2);
   }
 
-  /* messages */
-  .turn { display: flex; flex-direction: column; gap: 0.75rem; }
-
-  .user-msg {
-    align-self: flex-end; max-width: 72%;
-    background: var(--surface2); border: 1px solid var(--border2);
-    border-radius: 14px 2px 14px 14px;
-    padding: 0.75rem 1rem; font-size: 0.88rem; color: var(--text); line-height: 1.55;
+  .starter-section { display: flex; flex-direction: column; gap: 12px; }
+  .starter-tabs {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+  .seg-btn {
+    height: 32px;
+    padding: 0 12px;
+    border-radius: var(--r-md);
+    border: 1px solid var(--line);
+    background: transparent;
+    color: var(--text-2);
+    font-size: 13px;
+    cursor: pointer;
+    transition: background-color 140ms var(--ease), color 140ms var(--ease), border-color 140ms var(--ease);
+  }
+  .seg-btn:hover { color: var(--text); border-color: var(--line-strong); }
+  .seg-btn.active {
+    background: var(--raised);
+    color: var(--text);
+    border-color: var(--line-strong);
+    font-weight: 500;
   }
 
-  .assistant-msg { align-self: flex-start; max-width: 88%; }
-
-  .answer-bubble {
-    background: var(--surface); border: 1px solid var(--border);
-    border-left: 2px solid var(--accent);
-    border-radius: 0 12px 12px 12px;
-    padding: 1rem 1.25rem; font-size: 0.88rem; line-height: 1.8; color: #ccc;
-  }
-  .answer-bubble p { margin-bottom: 0.75rem; }
-  .answer-bubble p:last-child { margin-bottom: 0; }
-  .answer-bubble code { font-family: var(--mono); background: var(--surface2); padding: 0.1rem 0.3rem; border-radius: 3px; font-size: 0.85em; }
-  .answer-bubble pre { background: var(--surface2); padding: 1rem; border-radius: 6px; overflow-x: auto; margin-bottom: 0.75rem; border: 1px solid var(--border2); }
-  .answer-bubble pre code { background: none; padding: 0; font-size: 0.85em; }
-  .answer-bubble table { width: 100%; border-collapse: collapse; margin-bottom: 0.75rem; font-size: 0.85rem; }
-  .answer-bubble th, .answer-bubble td { border: 1px solid var(--border2); padding: 0.5rem 0.75rem; text-align: left; }
-  .answer-bubble th { background: var(--surface2); font-weight: 500; color: #fff; }
-  .answer-bubble ul, .answer-bubble ol { margin-bottom: 0.75rem; padding-left: 1.5rem; }
-  .answer-bubble li { margin-bottom: 0.25rem; }
-  .answer-bubble strong { color: #fff; font-weight: 500; }
-
-
-
-  .meta { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; margin-top: 0.4rem; }
-
-  .source-chip {
-    background: #0c1300; border: 1px solid #1e2e00; color: var(--accent-dim);
-    font-family: var(--mono); font-size: 0.68rem; padding: 0.22rem 0.6rem;
-    border-radius: 3px; cursor: pointer;
-    transition: background 0.15s, border-color 0.15s;
-    text-decoration: none; display: inline-block;
+  .starter-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
   }
 
-  .source-chip:hover { background: #142000; border-color: #304000; color: var(--accent); }
-
-  .latency {
-    margin-left: auto; font-family: var(--mono); font-size: 0.65rem;
-    color: var(--text-muted); display: flex; gap: 0.75rem;
+  .starter-card {
+    text-align: left;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--r-lg);
+    padding: 16px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    transition: background-color 140ms var(--ease), border-color 140ms var(--ease);
+  }
+  .starter-card:hover {
+    background: var(--raised);
+    border-color: var(--line-strong);
+  }
+  .starter-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text-3);
+  }
+  .starter-card-text {
+    font-size: 14px;
+    line-height: 1.45;
+    color: var(--text);
   }
 
-  .thinking {
-    display: flex; align-items: center; gap: 0.5rem;
-    font-family: var(--mono); font-size: 0.72rem; color: var(--text-muted); padding: 0.5rem 0;
+  /* Conversation Turns */
+  .turn {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
   }
 
-  .thinking-dots span {
-    display: inline-block; width: 4px; height: 4px; border-radius: 50%;
-    background: var(--accent); animation: bounce 1.2s infinite;
+  .user-bubble {
+    align-self: flex-end;
+    max-width: 78%;
+    background: var(--raised);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--r-lg) var(--r-xs) var(--r-lg) var(--r-lg);
+    padding: 12px 16px;
+    font-size: 14px;
+    line-height: 1.55;
+    color: var(--text);
   }
 
-  .thinking-dots span:nth-child(2) { animation-delay: 0.2s; }
-  .thinking-dots span:nth-child(3) { animation-delay: 0.4s; }
-
-  @keyframes bounce { 0%, 80%, 100% { transform: translateY(0); opacity: 0.3; } 40% { transform: translateY(-4px); opacity: 1; } }
-
-  .input-area {
-    flex-shrink: 0; border-top: 1px solid var(--border);
-    background: var(--bg); padding: 1.25rem 2rem 1.5rem;
+  .assistant-turn {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
   }
 
-  .input-inner { max-width: 800px; margin: 0 auto; display: flex; gap: 0.6rem; align-items: flex-end; }
-  .input-wrap { flex: 1; position: relative; }
+  .signal-strip {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--mono);
+    font-size: 12px;
+  }
+
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 24px;
+    padding: 0 8px;
+    border-radius: var(--r-xs);
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--text-2);
+    font-family: var(--mono);
+    font-size: 11px;
+    white-space: nowrap;
+  }
+  .tag.pos { border-color: rgba(76, 195, 138, 0.28); background: var(--pos-soft); color: var(--pos); }
+  .tag.neg { border-color: rgba(229, 72, 77, 0.3); background: var(--neg-soft); color: var(--neg); }
+  .tag.amber { border-color: var(--accent-line); background: var(--accent-soft); color: var(--accent); }
+
+  .answer-card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--r-lg);
+    padding: 20px 24px;
+    font-size: 14px;
+    line-height: 1.7;
+    color: #dedee3;
+    overflow-wrap: break-word;
+  }
+  .answer-card.error {
+    border-color: rgba(229, 72, 77, 0.35);
+    background: rgba(229, 72, 77, 0.06);
+    color: #f3a6a8;
+  }
+  .answer-card p { margin-bottom: 12px; }
+  .answer-card p:last-child { margin-bottom: 0; }
+  .answer-card h1, .answer-card h2, .answer-card h3 {
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--text);
+    margin: 16px 0 8px;
+  }
+  .answer-card h1:first-child, .answer-card h2:first-child, .answer-card h3:first-child { margin-top: 0; }
+  .answer-card ul, .answer-card ol { margin: 0 0 12px; padding-left: 20px; }
+  .answer-card li { margin-bottom: 4px; }
+  .answer-card strong { color: var(--text); font-weight: 500; }
+  .answer-card code {
+    font-family: var(--mono);
+    font-size: 12.5px;
+    background: var(--raised);
+    border: 1px solid var(--line);
+    padding: 1px 5px;
+    border-radius: var(--r-xs);
+    color: var(--text);
+  }
+  .answer-card pre {
+    background: var(--bg-deep);
+    border: 1px solid var(--line);
+    border-radius: var(--r-md);
+    padding: 12px 16px;
+    overflow-x: auto;
+    margin: 12px 0;
+  }
+  .answer-card pre code { background: none; border: none; padding: 0; font-size: 12.5px; }
+  .answer-card table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 12px 0;
+    font-size: 13px;
+  }
+  .answer-card th, .answer-card td {
+    border: 1px solid var(--line);
+    padding: 8px 12px;
+    text-align: left;
+  }
+  .answer-card th { background: var(--raised); color: var(--text); font-weight: 500; }
+  .answer-card .katex-display {
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: 8px 0;
+    margin: 8px 0;
+  }
+  .mermaid-box {
+    background: var(--bg-deep);
+    border: 1px solid var(--line);
+    border-radius: var(--r-md);
+    padding: 16px;
+    margin: 12px 0;
+    overflow-x: auto;
+    text-align: center;
+  }
+
+  /* Latency Tape Bar (Signature detail) */
+  .latency-block {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--r-md);
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .latency-bar {
+    height: 4px;
+    border-radius: 2px;
+    background: var(--raised);
+    display: flex;
+    overflow: hidden;
+    gap: 2px;
+  }
+  .lat-seg { height: 100%; border-radius: 2px; }
+  .lat-seg.ret { background: var(--accent); }
+  .lat-seg.rer { background: #9aa6b5; }
+  .lat-seg.llm { background: #4cc38a; }
+  .latency-legend {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text-3);
+  }
+  .lat-item { display: inline-flex; align-items: center; gap: 6px; }
+  .lat-swatch { width: 6px; height: 6px; border-radius: 50%; }
+  .lat-total { margin-left: auto; color: var(--text); font-weight: 500; }
+
+  /* Evidence Sources Drawer */
+  .sources-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .sources-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--text-3);
+  }
+  .source-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .source-item {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--r-md);
+    overflow: hidden;
+    transition: border-color 140ms var(--ease);
+  }
+  .source-item:hover { border-color: var(--line-strong); }
+  .source-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 12px;
+    min-height: 40px;
+  }
+  .timecode {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 24px;
+    min-width: 68px;
+    padding: 0 8px;
+    border-radius: var(--r-xs);
+    background: var(--accent-soft);
+    border: 1px solid var(--accent-line);
+    color: var(--accent);
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 500;
+    flex-shrink: 0;
+  }
+  .source-meta {
+    min-width: 0;
+    flex: 1;
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+  }
+  .source-vid {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--text);
+    white-space: nowrap;
+  }
+  .source-title {
+    font-size: 12px;
+    color: var(--text-2);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .source-actions {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+  .icon-btn {
+    height: 28px;
+    padding: 0 8px;
+    border-radius: var(--r-sm);
+    border: 1px solid var(--line);
+    background: transparent;
+    color: var(--text-2);
+    font-size: 12px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color 140ms var(--ease), color 140ms var(--ease), border-color 140ms var(--ease);
+  }
+  .icon-btn:hover { background: var(--raised); color: var(--text); border-color: var(--line-strong); }
+  .source-excerpt {
+    display: none;
+    padding: 10px 12px 12px;
+    border-top: 1px solid var(--line);
+    background: var(--bg-deep);
+    font-size: 12.5px;
+    line-height: 1.6;
+    color: var(--text-2);
+  }
+  .source-item.open .source-excerpt { display: block; }
+
+  /* Loading state (quiet, no bouncing dots) */
+  .loading-bar {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--text-3);
+    padding: 8px 0;
+  }
+
+  /* Composer */
+  .composer-wrap {
+    flex-shrink: 0;
+    border-top: 1px solid var(--line);
+    background: var(--bg);
+    padding: 16px 32px 20px;
+  }
+  .composer-inner {
+    max-width: 780px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .composer-box {
+    background: var(--surface);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--r-lg);
+    padding: 12px 12px 8px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    transition: border-color 140ms var(--ease);
+  }
+  .composer-box:focus-within { border-color: rgba(237, 237, 237, 0.28); }
 
   #question {
-    width: 100%; background: var(--surface); border: 1px solid var(--border2);
-    border-radius: 8px; color: var(--text); font-family: var(--sans); font-size: 0.88rem;
-    padding: 0.85rem 1rem; outline: none; resize: none; line-height: 1.5;
-    max-height: 120px; overflow-y: auto; transition: border-color 0.15s; caret-color: var(--accent);
+    width: 100%;
+    background: transparent;
+    border: none;
+    outline: none;
+    resize: none;
+    font-size: 14px;
+    line-height: 1.5;
+    max-height: 140px;
+    overflow-y: auto;
+    color: var(--text);
+  }
+  #question::placeholder { color: var(--text-3); }
+
+  .composer-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
   }
 
-  #question::placeholder { color: var(--text-muted); }
-  #question:focus { border-color: #3a3a3a; }
-  #question::-webkit-scrollbar { width: 3px; }
-  #question::-webkit-scrollbar-thumb { background: var(--border2); }
+  .script-indicator {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text-3);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .script-indicator.devanagari { color: var(--accent); }
 
-  #send-btn {
-    background: var(--accent); color: #0a0a0a; border: none; border-radius: 8px;
-    width: 44px; height: 44px; display: flex; align-items: center; justify-content: center;
-    cursor: pointer; flex-shrink: 0; transition: opacity 0.15s, transform 0.1s;
+  .k-control {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text-3);
+    margin-left: auto;
+  }
+  .k-select {
+    background: var(--raised);
+    border: 1px solid var(--line);
+    border-radius: var(--r-xs);
+    padding: 2px 6px;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text);
+    cursor: pointer;
   }
 
-  #send-btn:hover { opacity: 0.85; }
-  #send-btn:active { transform: scale(0.95); }
-  #send-btn:disabled { opacity: 0.3; cursor: default; }
-  #send-btn svg { width: 16px; height: 16px; }
+  .btn-primary {
+    height: 36px;
+    padding: 0 16px;
+    border: none;
+    border-radius: var(--r-md);
+    background: var(--text);
+    color: var(--bg);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: opacity 140ms var(--ease), transform 120ms var(--ease);
+  }
+  .btn-primary:hover { opacity: 0.9; }
+  .btn-primary:active { transform: scale(0.97); }
+  .btn-primary:disabled { opacity: 0.35; cursor: default; transform: none; }
 
-  .hint { text-align: center; font-family: var(--mono); font-size: 0.65rem; color: var(--text-muted); margin-top: 0.6rem; letter-spacing: 0.04em; }
-  .byline { text-align: center; font-family: var(--mono); font-size: 0.62rem; color: #333; margin-top: 0.4rem; letter-spacing: 0.06em; }
+  .btn-secondary {
+    height: 36px;
+    padding: 0 14px;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--r-md);
+    background: var(--raised);
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 400;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: background-color 140ms var(--ease), border-color 140ms var(--ease);
+  }
+  .btn-secondary:hover { background: var(--raised-hover); }
 
-  @media (max-width: 600px) {
-    header { padding: 0.875rem 1rem; }
-    #chat { padding: 1rem; }
-    .samples { grid-template-columns: 1fr 1fr; gap: 0.4rem; }
-    .sample-btn { font-size: 0.75rem; padding: 0.6rem 0.7rem; }
-    .input-area { padding: 0.75rem 1rem 1rem; }
-    .input-inner { gap: 0.4rem; }
-    .latency { display: none; }
-    .user-msg { max-width: 88%; }
-    .assistant-msg { max-width: 100%; }
+  .composer-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--text-3);
+    padding: 0 4px;
+  }
+  .kbd {
+    display: inline-block;
+    font-family: var(--mono);
+    font-size: 11px;
+    padding: 1px 6px;
+    border-radius: var(--r-xs);
+    background: var(--surface);
+    border: 1px solid var(--line-strong);
+    color: var(--text-2);
+  }
+
+  /* Section Headers (Benchmarks, Architecture, Manage) */
+  .page-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 24px;
+  }
+  .page-head h1 {
+    font-size: 28px;
+    font-weight: 500;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    color: var(--text);
+  }
+  .page-head p {
+    margin-top: 6px;
+    font-size: 14px;
+    color: var(--text-2);
+    max-width: 680px;
+  }
+
+  .section { margin-top: 32px; }
+  .section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+  .section-head h2 {
+    font-size: 16px;
+    font-weight: 500;
+    color: var(--text);
+  }
+  .section-head span {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--text-3);
+  }
+
+  .stat-row {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--r-lg);
+    padding: 20px;
+  }
+  .stat-card-label { font-size: 13px; color: var(--text-3); }
+  .stat-card-num {
+    margin-top: 12px;
+    font-size: 32px;
+    font-weight: 500;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    color: var(--text);
+  }
+  .stat-card-num.pos { color: var(--pos); }
+  .stat-card-num.accent { color: var(--accent); }
+  .stat-card-sub {
+    margin-top: 10px;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--text-2);
+  }
+
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--r-lg);
+    padding: 24px;
+  }
+
+  /* Varied rhythm grid: 2/3 primary chart + 1/3 summary list */
+  .bench-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    gap: 16px;
+    align-items: start;
+  }
+
+  .bar-chart {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    margin-top: 16px;
+  }
+  .bar-group { display: flex; flex-direction: column; gap: 8px; }
+  .bar-group-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    font-size: 13px;
+  }
+  .bar-group-head strong { color: var(--text); font-weight: 500; }
+  .bar-group-head .gain { font-family: var(--mono); font-size: 12px; color: var(--pos); }
+
+  .bar-row {
+    display: grid;
+    grid-template-columns: 76px minmax(0, 1fr) 56px;
+    gap: 12px;
+    align-items: center;
+  }
+  .bar-row-label { font-family: var(--mono); font-size: 12px; color: var(--text-3); }
+  .bar-track {
+    height: 12px;
+    border-radius: var(--r-xs);
+    background: var(--bg-deep);
+    border: 1px solid var(--line);
+    overflow: hidden;
+  }
+  .bar-fill {
+    height: 100%;
+    border-radius: 3px;
+    background: #52525b;
+    transition: width 400ms var(--ease);
+  }
+  .bar-fill.new { background: var(--accent); }
+  .bar-row-val {
+    font-family: var(--mono);
+    font-size: 12px;
+    text-align: right;
+    color: var(--text);
+  }
+
+  .key-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+  .key-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--line);
+    font-size: 13px;
+  }
+  .key-row:last-child { border-bottom: none; padding-bottom: 0; }
+  .key-row:first-child { padding-top: 0; }
+  .key-row span { color: var(--text-2); }
+  .key-row strong { font-family: var(--mono); font-size: 13px; font-weight: 500; color: var(--text); }
+
+  /* Tables */
+  .table-wrap { overflow-x: auto; }
+  table.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  table.data-table th {
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--text-3);
+    text-align: left;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--line-strong);
+    white-space: nowrap;
+  }
+  table.data-table th.num, table.data-table td.num { text-align: right; }
+  table.data-table td {
+    padding: 12px;
+    border-bottom: 1px solid var(--line);
+    color: var(--text-2);
+    vertical-align: middle;
+  }
+  table.data-table tr:last-child td { border-bottom: none; }
+  table.data-table tr.highlight td {
+    background: rgba(217, 154, 59, 0.05);
+    color: var(--text);
+  }
+  table.data-table td.model-name {
+    color: var(--text);
+    font-weight: 500;
+    white-space: nowrap;
+  }
+  table.data-table td.num { font-family: var(--mono); color: var(--text); }
+
+  .two-col {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  /* Details Disclosure */
+  details.audit-box {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--r-lg);
+    overflow: hidden;
+  }
+  details.audit-box summary {
+    padding: 16px 20px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text);
+    list-style: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  details.audit-box summary::-webkit-details-marker { display: none; }
+  details.audit-box[open] summary { border-bottom: 1px solid var(--line); }
+  .audit-body {
+    padding: 20px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    font-size: 13px;
+    color: var(--text-2);
+    line-height: 1.6;
+  }
+  .audit-item strong { color: var(--text); font-weight: 500; display: block; margin-bottom: 4px; }
+
+  /* Pipeline diagram */
+  .pipeline {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .pipe-step {
+    background: var(--bg-deep);
+    border: 1px solid var(--line);
+    border-radius: var(--r-md);
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .pipe-num {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--accent);
+  }
+  .pipe-title {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text);
+  }
+  .pipe-desc {
+    font-size: 12.5px;
+    color: var(--text-2);
+    line-height: 1.5;
+  }
+
+  .callout {
+    border: 1px solid var(--accent-line);
+    background: var(--accent-soft);
+    border-radius: var(--r-md);
+    padding: 12px 16px;
+    font-size: 13px;
+    color: var(--text);
+    line-height: 1.55;
+  }
+
+  /* Forms (Metrics & Ingest) */
+  .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px; }
+  .field label { font-size: 13px; color: var(--text-2); }
+  .field input {
+    height: 40px;
+    padding: 0 12px;
+    background: var(--bg-deep);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--r-md);
+    color: var(--text);
+    font-size: 13.5px;
+  }
+  .field input:focus { border-color: var(--accent); outline: none; }
+  .form-msg {
+    margin-top: 12px;
+    padding: 10px 12px;
+    border-radius: var(--r-md);
+    font-family: var(--mono);
+    font-size: 12px;
+    border: 1px solid var(--line);
+    background: var(--bg-deep);
+    color: var(--text-2);
+    display: none;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  .form-msg.show { display: block; }
+  .form-msg.ok { border-color: rgba(76, 195, 138, 0.35); color: var(--pos); background: var(--pos-soft); }
+  .form-msg.err { border-color: rgba(229, 72, 77, 0.35); color: var(--neg); background: var(--neg-soft); }
+
+  .api-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .api-row input {
+    flex: 1;
+    min-width: 240px;
+    height: 36px;
+    padding: 0 12px;
+    background: var(--bg-deep);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--r-md);
+    font-family: var(--mono);
+    font-size: 12px;
+  }
+
+  /* Responsive */
+  @media (max-width: 1024px) {
+    .ask-shell { grid-template-columns: 1fr; }
+    .ask-rail { display: none; }
+    .bench-grid { grid-template-columns: 1fr; }
+    .stat-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .pipeline { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .two-col, .audit-body { grid-template-columns: 1fr; }
+  }
+
+  @media (max-width: 640px) {
+    .topbar { padding: 0 10px; gap: 8px; width: 100%; overflow: hidden; }
+    .brand-name { display: none; }
+    .nav { flex: 1; min-width: 0; height: 34px; }
+    .nav-btn { padding: 0 8px; font-size: 12px; height: 28px; }
+    .topbar-right { gap: 6px; margin-left: 0; }
+    .status #status-text { display: none; }
+    .top-link { display: none; }
+    .chat-scroll { padding: 16px 14px 16px; }
+    .composer-wrap { padding: 10px 14px 14px; width: 100%; }
+    .composer-box { padding: 10px 10px 8px 12px; width: 100%; }
+    .composer-bar { gap: 6px; }
+    .script-indicator { width: 100%; font-size: 11px; margin-bottom: 2px; }
+    .k-control { margin-left: 0; margin-right: auto; }
+    .view-scroll { padding: 18px 14px 48px; }
+    .empty { padding: 8px 0 16px; gap: 16px; }
+    .empty-head h1 { font-size: 24px; }
+    .empty-head p { font-size: 13.5px; }
+    .empty-metrics, .starter-grid, .stat-row, .pipeline { grid-template-columns: 1fr; }
+    .mini-stat-val { font-size: 24px; }
+    .panel { padding: 16px; }
+    .bar-row { grid-template-columns: 60px minmax(0, 1fr) 48px; gap: 8px; }
+    .user-bubble { max-width: 92%; }
+    .answer-card { padding: 14px 16px; }
+    .source-title { display: none; }
+    .lat-total { margin-left: 0; }
+    .composer-foot { display: none; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
   }
 </style>
 </head>
 <body>
 
-<header>
-  <div class="logo">◈</div>
-  <div class="header-text">
-    <h1>ML Course Assistant</h1>
-    <p><a href="https://www.youtube.com/playlist?list=PLTDARY42LDV7WGmlzZtY-w9pemyPrKNUZ" target="_blank" rel="noopener" style="color:inherit;text-decoration:none;border-bottom:1px solid #2a2a2a;">Krish Naik Hindi ML</a> · 38 lectures · 17,619 chunks</p>
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-mark" aria-hidden="true">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 19.5V5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v14.5"></path>
+        <path d="M8 7h8"></path>
+        <path d="M8 11h5"></path>
+        <path d="M4 19.5h16"></path>
+      </svg>
+    </div>
+    <span class="brand-name">ML Lecture RAG</span>
   </div>
-  <div class="status-dot">
-    <div class="dot" id="status-dot"></div>
-    <span id="status-text">connecting</span>
+
+  <nav class="nav" role="tablist" aria-label="Primary views">
+    <button class="nav-btn" role="tab" data-view="ask" aria-selected="true">Ask</button>
+    <button class="nav-btn" role="tab" data-view="benchmarks" aria-selected="false">Benchmarks</button>
+    <button class="nav-btn" role="tab" data-view="architecture" aria-selected="false">Architecture</button>
+    <button class="nav-btn" role="tab" data-view="manage" aria-selected="false">Metrics &amp; Ingest</button>
+  </nav>
+
+  <div class="topbar-right">
+    <div class="status" title="Live API health">
+      <span class="status-dot" id="status-dot"></span>
+      <span id="status-text">checking</span>
+    </div>
+    <a class="top-link" href="https://github.com/ash-myth/ml-course-assistant" target="_blank" rel="noopener">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"></path>
+      </svg>
+      <span>GitHub</span>
+    </a>
   </div>
 </header>
 
-<div id="chat">
-  <div class="empty-state" id="empty">
-    <div class="empty-icon">◈</div>
-    <h2>What do you want to learn?</h2>
-    <p class="sub">ASK ANYTHING ABOUT THE ML COURSE</p>
-    <div class="samples">
-      <button class="sample-btn" onclick="useSample(this)">
-        <span class="sample-icon">BASICS</span>
-        What is the difference between classification and regression?
-      </button>
-      <button class="sample-btn" onclick="useSample(this)">
-        <span class="sample-icon">ALGORITHMS</span>
-        How does a decision tree decide where to split?
-      </button>
-      <button class="sample-btn" onclick="useSample(this)">
-        <span class="sample-icon">CONCEPTS</span>
-        Why does overfitting happen and how do you fix it?
-      </button>
-      <button class="sample-btn" onclick="useSample(this)">
-        <span class="sample-icon">ADVANCED</span>
-        How does gradient boosting improve on random forest?
-      </button>
-    </div>
-  </div>
-</div>
+<!-- VIEW 1: ASK WORKBENCH -->
+<section class="view active" id="view-ask" role="tabpanel">
+  <div class="ask-shell">
+    <aside class="ask-rail" aria-label="Corpus summary and quick queries">
+      <div class="rail-group">
+        <div class="rail-label">Live index</div>
+        <div class="rail-kv"><span>Lectures</span><span class="mono">38 (Krish Naik)</span></div>
+        <div class="rail-kv"><span>Chunks</span><span class="mono">17,619</span></div>
+        <div class="rail-kv"><span>Embedder</span><span class="mono">ft-e5-small</span></div>
+        <div class="rail-kv"><span>Reranker</span><span class="mono">mmarco-L12</span></div>
+        <div class="rail-kv"><span>Lexical gate</span><span class="mono">Latin only</span></div>
+      </div>
 
-<div class="input-area">
-  <div class="input-inner">
-    <div class="input-wrap">
-      <textarea id="question" rows="1" placeholder="What is gradient boosting?"></textarea>
-    </div>
-    <button id="send-btn" title="Send">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-        <line x1="12" y1="19" x2="12" y2="5"></line>
-        <polyline points="5 12 12 5 19 12"></polyline>
-      </svg>
-    </button>
+      <div class="rail-group">
+        <div class="rail-label">Try across scripts</div>
+        <button class="rail-sample" data-query="What is precision, recall, and the F-beta score?">
+          <div class="rail-sample-meta"><span>English</span><span>BM25 + Dense</span></div>
+          <div class="rail-sample-q">What is precision, recall, and the F-beta score?</div>
+        </button>
+        <button class="rail-sample" data-query="Lasso regression feature selection kaise karta hai?">
+          <div class="rail-sample-meta"><span>Hinglish</span><span>BM25 + Dense</span></div>
+          <div class="rail-sample-q">Lasso regression feature selection kaise karta hai?</div>
+        </button>
+        <button class="rail-sample" data-query="डिसीजन ट्री एन्ट्रॉपी और इन्फॉर्मेशन गेन कैसे काम करता है?">
+          <div class="rail-sample-meta"><span>Hindi</span><span>Dense only</span></div>
+          <div class="rail-sample-q">डिसीजन ट्री एन्ट्रॉपी और इन्फॉर्मेशन गेन कैसे काम करता है?</div>
+        </button>
+        <button class="rail-sample" data-query="Compare bagging and boosting in ensemble learning">
+          <div class="rail-sample-meta"><span>Multi-hop</span><span>k = 20</span></div>
+          <div class="rail-sample-q">Compare bagging and boosting in ensemble learning</div>
+        </button>
+        <button class="rail-sample" data-query="How does FlashAttention reduce GPU HBM reads?">
+          <div class="rail-sample-meta"><span>Refusal test</span><span>Uncovered</span></div>
+          <div class="rail-sample-q">How does FlashAttention reduce GPU HBM reads?</div>
+        </button>
+      </div>
+
+      <div class="rail-group" style="margin-top:auto;">
+        <div class="rail-label">Published artifacts</div>
+        <div class="rail-links">
+          <a class="rail-link" href="https://huggingface.co/datasets/ash-myth/multilingual-ml-lecture-rag-bench" target="_blank" rel="noopener">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"></ellipse><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path></svg>
+            Benchmark v2.1
+          </a>
+          <a class="rail-link" href="https://huggingface.co/ash-myth/multilingual-e5-small-ml-lecture-rag" target="_blank" rel="noopener">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"></rect><rect x="9" y="9" width="6" height="6"></rect></svg>
+            ft-e5-small (118M)
+          </a>
+          <a class="rail-link" href="https://huggingface.co/ash-myth/e5-small-6l-ml-lecture-student" target="_blank" rel="noopener">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+            6L Student (107M)
+          </a>
+          <a class="rail-link" href="https://ash-myth-rag-project.hf.space/docs" target="_blank" rel="noopener">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
+            FastAPI docs
+          </a>
+        </div>
+      </div>
+    </aside>
+
+    <main class="ask-main">
+      <div class="chat-scroll" id="chat-scroll">
+        <div class="chat-inner" id="chat">
+          <div class="empty" id="empty-state">
+            <div class="empty-head">
+              <h1>Ask across 38 ML lectures</h1>
+              <p>Query Hindi machine learning lectures in English, Hinglish, or Devanagari Hindi. Every answer links to timestamped video segments and checks each citation verbatim against the retrieved context.</p>
+            </div>
+
+            <div class="empty-metrics">
+              <div class="mini-stat">
+                <div class="mini-stat-label">Hindi Hit@3 (native)</div>
+                <div class="mini-stat-val accent">78.9%</div>
+                <div class="mini-stat-delta">+73.6 pts vs old prod</div>
+              </div>
+              <div class="mini-stat">
+                <div class="mini-stat-label">Hinglish Hit@3</div>
+                <div class="mini-stat-val">86.8%</div>
+                <div class="mini-stat-delta">+18.4 pts vs old prod</div>
+              </div>
+              <div class="mini-stat">
+                <div class="mini-stat-label">Benchmark v2.1 ML H@3</div>
+                <div class="mini-stat-val">70.5%</div>
+                <div class="mini-stat-delta">vs 73.3% human rel</div>
+              </div>
+            </div>
+
+            <div class="starter-section">
+              <div class="starter-tabs" id="starter-tabs">
+                <button class="seg-btn active" data-filter="all">All</button>
+                <button class="seg-btn" data-filter="en">English</button>
+                <button class="seg-btn" data-filter="hinglish">Hinglish</button>
+                <button class="seg-btn" data-filter="hi">Hindi</button>
+                <button class="seg-btn" data-filter="edge">Edge cases</button>
+              </div>
+              <div class="starter-grid" id="starter-grid"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="composer-wrap">
+        <div class="composer-inner">
+          <div class="composer-box">
+            <textarea id="question" rows="1" placeholder="Ask about regression, SVM, decision trees, or paste a Hindi query"></textarea>
+            <div class="composer-bar">
+              <span class="script-indicator" id="script-indicator">Latin script → BM25 + Dense RRF</span>
+              <div class="k-control">
+                <label for="k-select">Top k</label>
+                <select id="k-select" class="k-select">
+                  <option value="5">5</option>
+                  <option value="10" selected>10</option>
+                  <option value="15">15</option>
+                  <option value="20">20</option>
+                </select>
+              </div>
+              <button class="icon-btn" id="clear-btn" type="button" title="Clear conversation">Clear</button>
+              <button class="btn-secondary" id="stop-btn" type="button" style="display:none; height:36px;">Stop</button>
+              <button class="btn-primary" id="send-btn" type="button">Send</button>
+            </div>
+          </div>
+          <div class="composer-foot">
+            <span><span class="kbd">Enter</span> send · <span class="kbd">Shift</span> + <span class="kbd">Enter</span> newline</span>
+            <span class="mono">ash-myth-rag-project.hf.space</span>
+          </div>
+        </div>
+      </div>
+    </main>
   </div>
-  <div class="hint">ENTER to send · SHIFT+ENTER for new line</div>
-  <div class="byline">built by ashmit chatterjee · 2026</div>
-</div>
+</section>
+
+<!-- VIEW 2: BENCHMARKS -->
+<section class="view" id="view-benchmarks" role="tabpanel">
+  <div class="view-scroll">
+    <div class="container">
+      <div class="page-head">
+        <div>
+          <h1>Evaluation and ablations</h1>
+          <p>All figures come directly from executed runs saved in <span class="mono">eval/v2/</span> and <span class="mono">eval/v2_1/</span> across local RTX 3050 and Kaggle T4 GPUs, including negative results and human-audit corrections.</p>
+        </div>
+      </div>
+
+      <div class="stat-row">
+        <div class="stat-card">
+          <div class="stat-card-label">Live prod Hindi Hit@3</div>
+          <div class="stat-card-num accent">78.9%</div>
+          <div class="stat-card-sub">5.3% → 78.9% (n=38, 15×)</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-label">Benchmark v2.1 ML H@3</div>
+          <div class="stat-card-num">70.5%</div>
+          <div class="stat-card-sub">n=603 held-out queries</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-label">Blind human relevance (≥1)</div>
+          <div class="stat-card-num pos">73.3%</div>
+          <div class="stat-card-sub">44/60 top-1, mean 1.133/2</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-label">ONNX INT8 CPU p50</div>
+          <div class="stat-card-num">5.13 ms</div>
+          <div class="stat-card-sub">118.1 MB (5.8× vs PT FP32)</div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-head">
+          <h2>Production retrieval before and after</h2>
+          <span>n=38 native queries · zero translation LLM</span>
+        </div>
+        <div class="bench-grid">
+          <div class="panel">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+              <span style="font-size:13px;color:var(--text-2);">Hit@3 comparison on 38 Krish Naik lectures</span>
+              <div style="display:flex;gap:14px;font-family:var(--mono);font-size:11px;color:var(--text-3);">
+                <span class="lat-item"><span class="lat-swatch" style="background:#52525b;"></span>all-MiniLM + ms-marco</span>
+                <span class="lat-item"><span class="lat-swatch" style="background:var(--accent);"></span>ft-e5-small + BM25 + mmarco</span>
+              </div>
+            </div>
+            <div class="bar-chart">
+              <div class="bar-group">
+                <div class="bar-group-head"><strong>English</strong><span class="gain">+2.6 pts</span></div>
+                <div class="bar-row"><span class="bar-row-label">Old prod</span><div class="bar-track"><div class="bar-fill" style="width:81.6%"></div></div><span class="bar-row-val">81.6%</span></div>
+                <div class="bar-row"><span class="bar-row-label">New prod</span><div class="bar-track"><div class="bar-fill new" style="width:84.2%"></div></div><span class="bar-row-val">84.2%</span></div>
+              </div>
+              <div class="bar-group">
+                <div class="bar-group-head"><strong>Hinglish (Romanized)</strong><span class="gain">+18.4 pts</span></div>
+                <div class="bar-row"><span class="bar-row-label">Old prod</span><div class="bar-track"><div class="bar-fill" style="width:68.4%"></div></div><span class="bar-row-val">68.4%</span></div>
+                <div class="bar-row"><span class="bar-row-label">New prod</span><div class="bar-track"><div class="bar-fill new" style="width:86.8%"></div></div><span class="bar-row-val">86.8%</span></div>
+              </div>
+              <div class="bar-group">
+                <div class="bar-group-head"><strong>Hindi (Devanagari)</strong><span class="gain">+73.6 pts</span></div>
+                <div class="bar-row"><span class="bar-row-label">Old prod</span><div class="bar-track"><div class="bar-fill" style="width:5.3%"></div></div><span class="bar-row-val">5.3%</span></div>
+                <div class="bar-row"><span class="bar-row-label">New prod</span><div class="bar-track"><div class="bar-fill new" style="width:78.9%"></div></div><span class="bar-row-val">78.9%</span></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div style="font-size:14px;font-weight:500;color:var(--text);margin-bottom:12px;">Phase 5 generation checks</div>
+            <div class="key-list">
+              <div class="key-row"><span>Empty responses</span><strong style="color:var(--pos);">0.0% (0/29)</strong></div>
+              <div class="key-row"><span>False refusals</span><strong style="color:var(--pos);">0.0% (0/20)</strong></div>
+              <div class="key-row"><span>Unanswerable refused</span><strong style="color:var(--pos);">100% (9/9)</strong></div>
+              <div class="key-row"><span>Verbatim citation precision</span><strong style="color:var(--pos);">100% (62/62)</strong></div>
+              <div class="key-row"><span>Previous empty rate</span><strong>7.9% (3/38)</strong></div>
+              <div class="key-row"><span>Previous false refusals</span><strong>10.5% (4/38)</strong></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-head">
+          <h2>Kaggle T4 flagship leaderboard</h2>
+          <div style="display:flex;gap:4px;" id="lb-lang-tabs">
+            <button class="seg-btn active" data-lang="en">English</button>
+            <button class="seg-btn" data-lang="hinglish">Hinglish</button>
+            <button class="seg-btn" data-lang="hi">Hindi</button>
+          </div>
+        </div>
+        <div class="panel table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Model</th>
+                <th class="num">Params</th>
+                <th class="num">Enc (T4)</th>
+                <th class="num">Hit@3</th>
+                <th class="num">MRR@10</th>
+                <th class="num">NDCG@10</th>
+                <th class="num">In-domain H@3</th>
+                <th class="num">Unseen instr. H@3</th>
+              </tr>
+            </thead>
+            <tbody id="lb-body"></tbody>
+          </table>
+          <div style="margin-top:12px;font-family:var(--mono);font-size:11px;color:var(--text-3);">
+            Source: eval/v2/kaggle_out/kaggle_bge_m3_report.json · n=227 queries/lang across 107 lectures (hier20_90 chunks, 7,646 segments)
+          </div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="two-col">
+          <div class="panel table-wrap">
+            <div style="font-size:15px;font-weight:500;color:var(--text);margin-bottom:4px;">Benchmark v2.1 and 6L distillation</div>
+            <div style="font-size:12px;color:var(--text-3);margin-bottom:12px;">n=603 held-out EN/Hinglish/Hindi queries · multi-label avg 3.5 lectures</div>
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Model</th>
+                  <th class="num">Strict H@3</th>
+                  <th class="num">ML H@3</th>
+                  <th class="num">ML MRR</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td class="model-name">all-MiniLM-L6-v2</td><td class="num">30.3%</td><td class="num">42.3%</td><td class="num">0.372</td></tr>
+                <tr><td class="model-name">base e5-small (12L)</td><td class="num">37.5%</td><td class="num">58.7%</td><td class="num">0.502</td></tr>
+                <tr><td class="model-name">e5-small-6l-student (1.91×)</td><td class="num">45.3%</td><td class="num">63.9%</td><td class="num">0.533</td></tr>
+                <tr class="highlight"><td class="model-name">ft-e5-small-ours (12L)</td><td class="num">50.6%</td><td class="num">70.5%</td><td class="num">0.626</td></tr>
+                <tr><td class="model-name">mmarco-mMiniLMv2 CE</td><td class="num">49.6%</td><td class="num">71.3%</td><td class="num">0.634</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="panel table-wrap">
+            <div style="font-size:15px;font-weight:500;color:var(--text);margin-bottom:4px;">Phase 4 multimodal fusion</div>
+            <div style="font-size:12px;color:var(--text-3);margin-bottom:12px;">303 storyboard keyframes · 12 lectures · 20 visual queries</div>
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Modality</th>
+                  <th class="num">Hit@1</th>
+                  <th class="num">Hit@3</th>
+                  <th class="num">MRR@10</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td class="model-name">OCR only (Tesseract)</td><td class="num">25.0%</td><td class="num">40.0%</td><td class="num">0.380</td></tr>
+                <tr><td class="model-name">Visual only (SigLIP)</td><td class="num">25.0%</td><td class="num">60.0%</td><td class="num">0.474</td></tr>
+                <tr><td class="model-name">Transcript only (ft-e5)</td><td class="num">65.0%</td><td class="num">100.0%</td><td class="num">0.800</td></tr>
+                <tr><td class="model-name">RRF (TR + SigLIP)</td><td class="num">70.0%</td><td class="num">90.0%</td><td class="num">0.825</td></tr>
+                <tr class="highlight"><td class="model-name">Weighted (0.55/0.15/0.30)</td><td class="num">75.0%</td><td class="num">100.0%</td><td class="num">0.867</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="panel table-wrap">
+          <div style="font-size:15px;font-weight:500;color:var(--text);margin-bottom:4px;">Phase 7 ONNX Runtime optimization (ft-e5-small-ours)</div>
+          <div style="font-size:12px;color:var(--text-3);margin-bottom:12px;">Source: eval/v2/phase7_optimization_report.json</div>
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Runtime</th>
+                <th class="num">Model size</th>
+                <th class="num">Single p50</th>
+                <th class="num">Single p95</th>
+                <th class="num">Batch-32 QPS</th>
+                <th class="num">Cosine vs PT FP32</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td class="model-name">PyTorch CPU FP32</td><td class="num">470.6 MB</td><td class="num">29.89 ms</td><td class="num">32.05 ms</td><td class="num">209.6</td><td class="num">1.00000</td></tr>
+              <tr><td class="model-name">ONNX CPU FP32</td><td class="num">470.2 MB</td><td class="num">9.29 ms</td><td class="num">14.24 ms</td><td class="num">259.9</td><td class="num">1.00000</td></tr>
+              <tr class="highlight"><td class="model-name">ONNX CPU INT8</td><td class="num">118.1 MB</td><td class="num">5.13 ms</td><td class="num">6.35 ms</td><td class="num">487.9</td><td class="num">0.98544</td></tr>
+              <tr><td class="model-name">PyTorch CUDA FP16 (RTX 3050)</td><td class="num">470.6 MB</td><td class="num">12.89 ms</td><td class="num">28.12 ms</td><td class="num">2,702.2</td><td class="num">1.00000</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="section">
+        <details class="audit-box">
+          <summary>
+            <span>Human audit findings, significance tests, and negative results</span>
+            <span class="mono" style="font-size:12px;color:var(--text-3);">Expand</span>
+          </summary>
+          <div class="audit-body">
+            <div class="audit-item">
+              <strong>Ground-truth manual audit (n=120)</strong>
+              74.2% (89/120) valid auto-anchors overall (100% unanswerable, 93.3% in-domain, 100% 3Blue1Brown, 85.4% Krish Naik, 65.5% StatQuest, 50.0% MIT OCW). Timestamp window accuracy: 64.7% overall, 88.2% among valid rows. Polysemous keywords (<span class="mono">matrix</span>, <span class="mono">alpha</span>, <span class="mono">gene expression</span>) and ASR homophones (<span class="mono">performance matrix</span>) were cleaned in Benchmark v2.1 (96 rows dropped).
+            </div>
+            <div class="audit-item">
+              <strong>Paired statistical significance (n=681, Phase 6)</strong>
+              Base e5 → ft-e5: +11.6 pts Hit@3 (McNemar p=7.46e-13, Wilcoxon p=8.90e-16). Uniform BM25 RRF across all scripts: -7.9 pts (McNemar p=3.3e-7), directly motivating script-gating BM25 to Latin-script queries only.
+            </div>
+            <div class="audit-item">
+              <strong>Cross-encoder fine-tuning (negative result)</strong>
+              Both 632-pair Phase 3 FT (EN H@3: 46.7% → 39.1%) and 2,079-pair Round 2 FT (val MRR: 0.7669 → 0.7012 → 0.6140 → 0.6115) overfit against zero-shot <span class="mono">mmarco-mMiniLMv2</span>. Production keeps the val-selected epoch 0 checkpoint.
+            </div>
+            <div class="audit-item">
+              <strong>Distillation failure and fix</strong>
+              Phase 3 cross-space MSE distillation onto MiniLM-L12 collapsed (EN H@3: 62.9% → 14.3%). Round 2 fixed it via same-architecture pruning (layers [0,2,4,6,8,10] of ft-e5-small) + cosine/MSE loss: 63.9% ML H@3 (90.6% teacher retention, 1.91× faster T4 encoding).
+            </div>
+          </div>
+        </details>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- VIEW 3: ARCHITECTURE & ARTIFACTS -->
+<section class="view" id="view-architecture" role="tabpanel">
+  <div class="view-scroll">
+    <div class="container">
+      <div class="page-head">
+        <div>
+          <h1>Architecture and artifacts</h1>
+          <p>How Hindi audio lectures become searchable multilingual segments with verified inline timestamp citations.</p>
+        </div>
+      </div>
+
+      <div class="callout" style="margin-bottom:24px;">
+        <strong>Scope note:</strong> The live Hugging Face Space (<span class="mono">cpu-basic</span>) indexes <strong>38 Krish Naik Hindi ML lectures</strong> (17,619 chunks). The research benchmark (<span class="mono">Benchmark v2.1</span>) spans <strong>107 lectures across 5 instructors</strong> (Krish Naik, MIT OCW, StatQuest, 3Blue1Brown, CampusX; 34,228 segments, 31.88 hours).
+      </div>
+
+      <div class="panel">
+        <div style="font-size:15px;font-weight:500;color:var(--text);margin-bottom:16px;">Live retrieval and generation pipeline</div>
+        <div class="pipeline">
+          <div class="pipe-step">
+            <span class="pipe-num">01</span>
+            <div class="pipe-title">Audio transcription</div>
+            <div class="pipe-desc">Whisper medium translates Hindi MP3 lectures to timestamped English segments (17,619 chunks, avg 2.57s).</div>
+          </div>
+          <div class="pipe-step">
+            <span class="pipe-num">02</span>
+            <div class="pipe-title">Multilingual embedding</div>
+            <div class="pipe-desc">Fine-tuned <span class="mono">e5-small</span> (384D) encodes queries (<span class="mono">query:</span>) and passages (<span class="mono">passage:</span>) into FAISS IndexFlatIP.</div>
+          </div>
+          <div class="pipe-step">
+            <span class="pipe-num">03</span>
+            <div class="pipe-title">Script-gated hybrid</div>
+            <div class="pipe-desc">Latin queries (EN, Hinglish) fuse dense + BM25 via RRF (k=60). Devanagari queries run pure dense search.</div>
+          </div>
+          <div class="pipe-step">
+            <span class="pipe-num">04</span>
+            <div class="pipe-title">Rerank and context</div>
+            <div class="pipe-desc"><span class="mono">mmarco-mMiniLMv2</span> reranks top-k (10 simple, 20 multi-hop) to top-3, then expands each hit ±30 seconds.</div>
+          </div>
+          <div class="pipe-step">
+            <span class="pipe-num">05</span>
+            <div class="pipe-title">Adaptive routing</div>
+            <div class="pipe-desc"><span class="mono">route_query()</span> classifies simple, visual, or multi-hop intent and raises retrieval depth on comparison queries.</div>
+          </div>
+          <div class="pipe-step">
+            <span class="pipe-num">06</span>
+            <div class="pipe-title">Grounded generation</div>
+            <div class="pipe-desc">Groq (<span class="mono">gpt-oss-20b</span>) with <span class="mono">max_tokens=1200</span>, empty-output retry, and extractive fallback.</div>
+          </div>
+          <div class="pipe-step">
+            <span class="pipe-num">07</span>
+            <div class="pipe-title">Citation verification</div>
+            <div class="pipe-desc">Post-check verifies every emitted <span class="mono" style="white-space:nowrap;">Video X · MMmSSs</span> timestamp exists verbatim in retrieved context.</div>
+          </div>
+          <div class="pipe-step">
+            <span class="pipe-num">08</span>
+            <div class="pipe-title">Observability</div>
+            <div class="pipe-desc">LangSmith traces, <span class="mono">/metrics</span> p50/p95 histograms, MLflow tracking, and GitHub Actions CI eval gate.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-head">
+          <h2>Published repositories and links</h2>
+          <span>Verified public URLs</span>
+        </div>
+        <div class="panel table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Artifact</th>
+                <th>Role</th>
+                <th>Notes</th>
+                <th class="num">Link</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="model-name">ml-course-assistant</td>
+                <td>GitHub repo</td>
+                <td>Code, CI workflow, eval harnesses, reports</td>
+                <td class="num"><a href="https://github.com/ash-myth/ml-course-assistant" target="_blank" rel="noopener" style="color:var(--accent);">Open</a></td>
+              </tr>
+              <tr>
+                <td class="model-name">ash-myth/rag-project</td>
+                <td>HF Space API</td>
+                <td>Live FastAPI server on cpu-basic</td>
+                <td class="num"><a href="https://huggingface.co/spaces/ash-myth/rag-project" target="_blank" rel="noopener" style="color:var(--accent);">Open</a></td>
+              </tr>
+              <tr>
+                <td class="model-name">multilingual-ml-lecture-rag-bench</td>
+                <td>HF Dataset v2.1</td>
+                <td>1,035 cleaned EN/HG/HI queries, URL pointers only</td>
+                <td class="num"><a href="https://huggingface.co/datasets/ash-myth/multilingual-ml-lecture-rag-bench" target="_blank" rel="noopener" style="color:var(--accent);">Open</a></td>
+              </tr>
+              <tr class="highlight">
+                <td class="model-name">multilingual-e5-small-ml-lecture-rag</td>
+                <td>HF Model (prod)</td>
+                <td>118M fine-tuned bi-encoder, beats bge-m3 at 3.3× speed</td>
+                <td class="num"><a href="https://huggingface.co/ash-myth/multilingual-e5-small-ml-lecture-rag" target="_blank" rel="noopener" style="color:var(--accent);">Open</a></td>
+              </tr>
+              <tr>
+                <td class="model-name">e5-small-6l-ml-lecture-student</td>
+                <td>HF Model (student)</td>
+                <td>107M 6-layer distilled student, 1.91× faster T4</td>
+                <td class="num"><a href="https://huggingface.co/ash-myth/e5-small-6l-ml-lecture-student" target="_blank" rel="noopener" style="color:var(--accent);">Open</a></td>
+              </tr>
+              <tr>
+                <td class="model-name">ml-lecture-rag-bge-m3-bench</td>
+                <td>Kaggle T4 kernel</td>
+                <td>bge-m3, e5-large, bge-reranker-v2-m3 benchmark</td>
+                <td class="num"><a href="https://www.kaggle.com/code/ashmitchatterjee/ml-lecture-rag-bge-m3-bench" target="_blank" rel="noopener" style="color:var(--accent);">Open</a></td>
+              </tr>
+              <tr>
+                <td class="model-name">ml-lecture-rag-round2-train</td>
+                <td>Kaggle T4 kernel</td>
+                <td>6L distillation + val-audited CE training</td>
+                <td class="num"><a href="https://www.kaggle.com/code/ashmitchatta/ml-lecture-rag-round2-train" target="_blank" rel="noopener" style="color:var(--accent);">Open</a></td>
+              </tr>
+              <tr>
+                <td class="model-name">Krish Naik ML Playlist</td>
+                <td>Source corpus</td>
+                <td>38 original Hindi ML lectures on YouTube</td>
+                <td class="num"><a href="https://www.youtube.com/playlist?list=PLTDARY42LDV7WGmlzZtY-w9pemyPrKNUZ" target="_blank" rel="noopener" style="color:var(--accent);">Open</a></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- VIEW 4: METRICS & INGEST -->
+<section class="view" id="view-manage" role="tabpanel">
+  <div class="view-scroll">
+    <div class="container">
+      <div class="page-head">
+        <div>
+          <h1>Live metrics and ingestion</h1>
+          <p>Inspect real-time request telemetry from <span class="mono">/metrics</span> and add captioned YouTube lectures via <span class="mono">POST /ingest</span>.</p>
+        </div>
+        <button class="btn-secondary" id="refresh-metrics-btn" type="button">Refresh metrics</button>
+      </div>
+
+      <div class="panel" style="margin-bottom:24px;">
+        <div style="font-size:13px;color:var(--text-2);margin-bottom:8px;">API endpoint</div>
+        <div class="api-row">
+          <input id="api-url-input" type="url" placeholder="https://ash-myth-rag-project.hf.space">
+          <button class="btn-secondary" id="save-api-btn" type="button">Save &amp; test</button>
+          <button class="btn-secondary" id="reset-api-btn" type="button">Reset</button>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div class="panel">
+          <div style="font-size:15px;font-weight:500;color:var(--text);margin-bottom:12px;">Runtime telemetry</div>
+          <div id="metrics-body">
+            <div style="font-size:13px;color:var(--text-3);">Loading /metrics…</div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div style="font-size:15px;font-weight:500;color:var(--text);margin-bottom:6px;">Ingest a YouTube lecture</div>
+          <p style="font-size:13px;color:var(--text-2);margin-bottom:16px;">Fetches English captions via <span class="mono">yt-dlp</span>, embeds chunks, and appends to the live FAISS index. On Hugging Face <span class="mono">cpu-basic</span> Spaces, disk changes reset when the container restarts.</p>
+          <form id="ingest-form">
+            <div class="field">
+              <label for="ingest-url">YouTube URL</label>
+              <input id="ingest-url" type="url" required placeholder="https://www.youtube.com/watch?v=...">
+            </div>
+            <div class="field">
+              <label for="ingest-instructor">Instructor</label>
+              <input id="ingest-instructor" type="text" value="Unknown" maxlength="80">
+            </div>
+            <div class="field">
+              <label for="ingest-title">Title (optional)</label>
+              <input id="ingest-title" type="text" maxlength="200" placeholder="Custom lecture title">
+            </div>
+            <button class="btn-primary" id="ingest-submit" type="submit">Ingest lecture</button>
+            <div class="form-msg" id="ingest-msg"></div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
 
 <script>
-const API='https://ash-myth-rag-project.hf.space';
-const history=[];
+const DEFAULT_API = 'https://ash-myth-rag-project.hf.space';
+let API = (localStorage.getItem('ml_rag_api_url') || DEFAULT_API).replace(/\/+$/, '');
+const history = [];
+let activeAbort = null;
 
-const VIDEO_URLS={
+const VIDEO_URLS = {
   "01":"https://www.youtube.com/watch?v=7uwa9aPbBRU","02":"https://www.youtube.com/watch?v=jerPVDaHbEA",
   "03":"https://www.youtube.com/watch?v=bRl2IXIjuqE","04":"https://www.youtube.com/watch?v=KUrm-F8mXJQ",
   "05":"https://www.youtube.com/watch?v=KapPZCurdsQ","06":"https://www.youtube.com/watch?v=J_ESMRGpl74",
@@ -323,156 +1840,516 @@ const VIDEO_URLS={
   "37":"https://www.youtube.com/watch?v=Aa4MACKaDC0","38":"https://www.youtube.com/watch?v=93DwLV0TkNs"
 };
 
-function tsToSecs(ts){const m=ts.match(/(?:(\d+)m)?(?:(\d+)s)?/);return(parseInt(m[1]||0)*60)+parseInt(m[2]||0);}
-function ytUrl(number,timestamp){const key=number.toString().padStart(2,'0');const base=VIDEO_URLS[key];return base?`${base}&t=${tsToSecs(timestamp)}s`:null;}
+const STARTERS = [
+  { cat: 'en', label: 'English', mode: 'BM25 + Dense', q: 'What is precision, recall, and the F-beta score?' },
+  { cat: 'en', label: 'English', mode: 'BM25 + Dense', q: 'How do SVM kernels make data linearly separable?' },
+  { cat: 'hinglish', label: 'Hinglish', mode: 'BM25 + Dense', q: 'Lasso regression feature selection kaise karta hai?' },
+  { cat: 'hinglish', label: 'Hinglish', mode: 'BM25 + Dense', q: 'Bias-variance tradeoff aur overfitting kya hota hai?' },
+  { cat: 'hi', label: 'Hindi', mode: 'Dense only', q: 'डिसीजन ट्री एन्ट्रॉपी और इन्फॉर्मेशन गेन कैसे काम करता है?' },
+  { cat: 'hi', label: 'Hindi', mode: 'Dense only', q: 'ग्रेडिएंट बूस्टिंग एल्गोरिथ्म कैसे काम करता है?' },
+  { cat: 'edge', label: 'Multi-hop', mode: 'k = 20', q: 'Compare bagging and boosting in ensemble learning' },
+  { cat: 'edge', label: 'Refusal test', mode: 'Uncovered ML', q: 'How does FlashAttention reduce GPU HBM reads?' }
+];
 
-const chat=document.getElementById('chat');
-const input=document.getElementById('question');
-const btn=document.getElementById('send-btn');
-const empty=document.getElementById('empty');
-const statusDot=document.getElementById('status-dot');
-const statusText=document.getElementById('status-text');
+// Verified Kaggle T4 leaderboard data (eval/v2/kaggle_out/kaggle_bge_m3_report.json)
+const LEADERBOARD = [
+  {
+    name: 'BAAI/bge-m3', params: '568M', enc: '57.0s', hi: false,
+    en: { h3: 50.7, mrr: 0.421, ndcg: 0.476, id: 68.6, un: 47.4 },
+    hinglish: { h3: 40.5, mrr: 0.346, ndcg: 0.407, id: 60.0, un: 37.0 },
+    hi: { h3: 39.2, mrr: 0.310, ndcg: 0.368, id: 54.3, un: 36.5 }
+  },
+  {
+    name: 'intfloat/multilingual-e5-large', params: '560M', enc: '44.5s', hi: false,
+    en: { h3: 47.1, mrr: 0.407, ndcg: 0.466, id: 60.0, un: 44.8 },
+    hinglish: { h3: 42.7, mrr: 0.330, ndcg: 0.386, id: 71.4, un: 37.5 },
+    hi: { h3: 33.0, mrr: 0.266, ndcg: 0.321, id: 60.0, un: 28.1 }
+  },
+  {
+    name: 'ft-e5-small-ours (dense)', params: '118M', enc: '17.5s', hi: true,
+    en: { h3: 52.0, mrr: 0.419, ndcg: 0.481, id: 71.4, un: 48.4 },
+    hinglish: { h3: 51.1, mrr: 0.411, ndcg: 0.480, id: 77.1, un: 46.4 },
+    hi: { h3: 37.0, mrr: 0.314, ndcg: 0.377, id: 62.9, un: 32.3 }
+  },
+  {
+    name: 'bge-m3 + bge-reranker-v2-m3', params: '1.1B+', enc: '—', hi: false,
+    en: { h3: 51.5, mrr: 0.397, ndcg: 0.462, id: 68.6, un: 48.4 },
+    hinglish: { h3: 48.9, mrr: 0.381, ndcg: 0.438, id: 68.6, un: 45.3 },
+    hi: { h3: 40.5, mrr: 0.324, ndcg: 0.375, id: 51.4, un: 38.5 }
+  },
+  {
+    name: 'ft-e5-small-ours + bge-reranker-v2-m3', params: '~686M', enc: '—', hi: true,
+    en: { h3: 52.0, mrr: 0.402, ndcg: 0.470, id: 62.9, un: 50.0 },
+    hinglish: { h3: 52.4, mrr: 0.417, ndcg: 0.479, id: 74.3, un: 48.4 },
+    hi: { h3: 44.9, mrr: 0.353, ndcg: 0.411, id: 68.6, un: 40.6 }
+  }
+];
 
-async function checkHealth(){
-  try{
-    const r=await fetch(`${API}/health`);
-    if(r.ok){statusDot.style.background='#c8f542';statusText.textContent='online';}
-  }catch{statusDot.style.background='#f54242';statusText.textContent='offline';}
+function escHtml(s) {
+  return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+function hasDevanagari(s) { return /[\u0900-\u097F]/.test(s); }
+function tsToSecs(ts) {
+  const m = String(ts).match(/(?:(\d+)m)?(?:(\d+)s)?/);
+  return (parseInt(m && m[1] || 0, 10) * 60) + parseInt(m && m[2] || 0, 10);
+}
+function ytUrl(num, ts) {
+  const key = String(num).padStart(2, '0');
+  const base = VIDEO_URLS[key];
+  return base ? `${base}&t=${tsToSecs(ts)}s` : null;
+}
+
+if (window.mermaid) {
+  mermaid.initialize({ startOnLoad: false, theme: 'dark' });
+}
+
+/* Navigation */
+const navBtns = document.querySelectorAll('.nav-btn');
+const views = document.querySelectorAll('.view');
+function switchView(name) {
+  navBtns.forEach(b => b.setAttribute('aria-selected', b.dataset.view === name ? 'true' : 'false'));
+  views.forEach(v => v.classList.toggle('active', v.id === `view-${name}`));
+  window.location.hash = name;
+  if (name === 'manage') loadMetrics();
+}
+navBtns.forEach(b => b.addEventListener('click', () => switchView(b.dataset.view)));
+const initHash = window.location.hash.replace('#', '');
+if (['ask', 'benchmarks', 'architecture', 'manage'].includes(initHash)) {
+  switchView(initHash);
+}
+
+/* Health check */
+const statusDot = document.getElementById('status-dot');
+const statusText = document.getElementById('status-text');
+async function checkHealth() {
+  statusDot.className = 'status-dot';
+  statusText.textContent = 'checking';
+  const t0 = performance.now();
+  try {
+    const r = await fetch(`${API}/health`);
+    if (r.ok) {
+      const ms = Math.round(performance.now() - t0);
+      statusDot.classList.add('online');
+      statusText.textContent = `online · ${ms} ms`;
+    } else {
+      throw new Error();
+    }
+  } catch {
+    statusDot.classList.add('offline');
+    statusText.textContent = 'offline';
+  }
 }
 checkHealth();
 
-function useSample(btn){
-  const text=btn.innerText.replace(/^[A-Z]+\n/,'').trim();
-  input.value=text;
-  input.style.height='auto';
-  input.style.height=Math.min(input.scrollHeight,120)+'px';
-  input.focus();
+/* Starter cards & sidebar quick queries */
+const starterGrid = document.getElementById('starter-grid');
+function renderStarters(filter = 'all') {
+  const list = filter === 'all' ? STARTERS.slice(0, 6) : STARTERS.filter(s => s.cat === filter);
+  starterGrid.innerHTML = list.map(s => `
+    <button class="starter-card" type="button" data-query="${escHtml(s.q)}">
+      <div class="starter-card-top"><span>${escHtml(s.label)}</span><span>${escHtml(s.mode)}</span></div>
+      <div class="starter-card-text">${escHtml(s.q)}</div>
+    </button>
+  `).join('');
+  starterGrid.querySelectorAll('.starter-card').forEach(btn => {
+    btn.addEventListener('click', () => runQuickQuery(btn.dataset.query));
+  });
+}
+renderStarters('all');
+document.querySelectorAll('#starter-tabs .seg-btn').forEach(b => {
+  b.addEventListener('click', () => {
+    document.querySelectorAll('#starter-tabs .seg-btn').forEach(x => x.classList.remove('active'));
+    b.classList.add('active');
+    renderStarters(b.dataset.filter);
+  });
+});
+document.querySelectorAll('.rail-sample').forEach(b => {
+  b.addEventListener('click', () => {
+    switchView('ask');
+    runQuickQuery(b.dataset.query);
+  });
+});
+
+/* Leaderboard rendering */
+const lbBody = document.getElementById('lb-body');
+function renderLeaderboard(lang = 'en') {
+  lbBody.innerHTML = LEADERBOARD.map(row => {
+    const m = row[lang];
+    return `
+      <tr class="${row.hi ? 'highlight' : ''}">
+        <td class="model-name">${escHtml(row.name)}</td>
+        <td class="num">${escHtml(row.params)}</td>
+        <td class="num">${escHtml(row.enc)}</td>
+        <td class="num">${m.h3.toFixed(1)}%</td>
+        <td class="num">${m.mrr.toFixed(3)}</td>
+        <td class="num">${m.ndcg.toFixed(3)}</td>
+        <td class="num">${m.id.toFixed(1)}%</td>
+        <td class="num">${m.un.toFixed(1)}%</td>
+      </tr>
+    `;
+  }).join('');
+}
+renderLeaderboard('en');
+document.querySelectorAll('#lb-lang-tabs .seg-btn').forEach(b => {
+  b.addEventListener('click', () => {
+    document.querySelectorAll('#lb-lang-tabs .seg-btn').forEach(x => x.classList.remove('active'));
+    b.classList.add('active');
+    renderLeaderboard(b.dataset.lang);
+  });
+});
+
+/* Safe Markdown + protected LaTeX + DOMPurify + KaTeX + Mermaid */
+function renderRichAnswer(container, rawText) {
+  const mathTokens = [];
+  const hold = (match) => {
+    const id = `@@MATH_${mathTokens.length}@@`;
+    mathTokens.push(match);
+    return id;
+  };
+  let safeText = String(rawText || '');
+  // Protect block & inline LaTeX before marked touches underscores/backslashes
+  safeText = safeText
+    .replace(/\\\[[\s\S]*?\\\]/g, hold)
+    .replace(/\$\$[\s\S]*?\$\$/g, hold)
+    .replace(/\\\([\s\S]*?\\\)/g, hold);
+
+  const parsedHtml = window.marked ? marked.parse(safeText) : escHtml(safeText).replace(/\n/g, '<br>');
+  const cleanHtml = window.DOMPurify ? DOMPurify.sanitize(parsedHtml) : parsedHtml;
+  container.innerHTML = cleanHtml.replace(/@@MATH_(\d+)@@/g, (_, idx) => escHtml(mathTokens[Number(idx)] || ''));
+
+  if (window.renderMathInElement) {
+    try {
+      renderMathInElement(container, {
+        delimiters: [
+          { left: '$$', right: '$$', display: true },
+          { left: '\\[', right: '\\]', display: true },
+          { left: '\\(', right: '\\)', display: false },
+          { left: '$', right: '$', display: false }
+        ],
+        throwOnError: false
+      });
+    } catch (e) { console.error(e); }
+  }
+
+  const mermaidBlocks = container.querySelectorAll('code.language-mermaid');
+  mermaidBlocks.forEach(block => {
+    const pre = block.parentElement;
+    if (!pre || pre.tagName !== 'PRE') return;
+    const div = document.createElement('div');
+    div.className = 'mermaid-box';
+    pre.replaceWith(div);
+    if (window.mermaid) {
+      try {
+        const uid = 'mmd-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8);
+        mermaid.render(uid, block.textContent, svg => {
+          div.innerHTML = window.DOMPurify ? DOMPurify.sanitize(svg, { USE_PROFILES: { svg: true } }) : svg;
+        });
+      } catch (err) {
+        div.textContent = 'Mermaid diagram could not be rendered';
+        console.error(err);
+      }
+    } else {
+      div.textContent = block.textContent;
+    }
+  });
+}
+
+/* Chat logic */
+const chatScroll = document.getElementById('chat-scroll');
+const chat = document.getElementById('chat');
+const emptyState = document.getElementById('empty-state');
+const qInput = document.getElementById('question');
+const sendBtn = document.getElementById('send-btn');
+const stopBtn = document.getElementById('stop-btn');
+const clearBtn = document.getElementById('clear-btn');
+const kSelect = document.getElementById('k-select');
+const scriptIndicator = document.getElementById('script-indicator');
+
+function updateScriptIndicator() {
+  const val = qInput.value;
+  if (hasDevanagari(val)) {
+    scriptIndicator.textContent = 'Devanagari detected → Dense only (e5-small)';
+    scriptIndicator.classList.add('devanagari');
+  } else {
+    scriptIndicator.textContent = 'Latin script → BM25 + Dense RRF';
+    scriptIndicator.classList.remove('devanagari');
+  }
+}
+qInput.addEventListener('input', () => {
+  qInput.style.height = 'auto';
+  qInput.style.height = Math.min(qInput.scrollHeight, 140) + 'px';
+  updateScriptIndicator();
+});
+qInput.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); }
+});
+sendBtn.addEventListener('click', send);
+stopBtn.addEventListener('click', () => {
+  if (activeAbort) activeAbort.abort();
+});
+clearBtn.addEventListener('click', () => {
+  history.length = 0;
+  chat.querySelectorAll('.turn').forEach(el => el.remove());
+  emptyState.style.display = '';
+  qInput.focus();
+});
+
+function scrollBottom() {
+  chatScroll.scrollTo({ top: chatScroll.scrollHeight, behavior: 'smooth' });
+}
+function runQuickQuery(q) {
+  qInput.value = q;
+  qInput.style.height = 'auto';
+  qInput.style.height = Math.min(qInput.scrollHeight, 140) + 'px';
+  updateScriptIndicator();
   send();
 }
 
-input.addEventListener('input',()=>{
-  input.style.height='auto';
-  input.style.height=Math.min(input.scrollHeight,120)+'px';
-});
+function renderAssistantTurn(turn, queryText, data) {
+  const wrap = document.createElement('div');
+  wrap.className = 'assistant-turn';
 
-input.addEventListener('keydown',e=>{
-  if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send();}
-});
+  // Signal strip: route + script-gated mode + citation verification
+  const strip = document.createElement('div');
+  strip.className = 'signal-strip';
+  const tags = [];
+  const route = data.route || 'simple';
+  tags.push(`<span class="tag">${escHtml(route.replace('_', '-'))}</span>`);
+  tags.push(
+    hasDevanagari(queryText)
+      ? `<span class="tag amber">Dense only</span>`
+      : `<span class="tag">BM25 + Dense RRF</span>`
+  );
+  const cc = data.citation_check;
+  if (cc && cc.total_citations > 0) {
+    const ok = (cc.hallucinated_citations || []).length === 0;
+    tags.push(
+      ok
+        ? `<span class="tag pos">${cc.grounded_citations}/${cc.total_citations} citations grounded</span>`
+        : `<span class="tag neg">${cc.grounded_citations}/${cc.total_citations} grounded · ${cc.hallucinated_citations.length} unverified</span>`
+    );
+  } else if (!data.sources || data.sources.length === 0) {
+    tags.push(`<span class="tag">Refused / out of scope</span>`);
+  }
+  strip.innerHTML = tags.join('');
+  wrap.appendChild(strip);
 
-btn.addEventListener('click',send);
+  // Answer card
+  const card = document.createElement('div');
+  card.className = 'answer-card';
+  wrap.appendChild(card);
+  renderRichAnswer(card, data.answer);
 
-function scrollBottom(){chat.scrollTo({top:chat.scrollHeight,behavior:'smooth'});}
+  // Latency bar
+  if (data.latency) {
+    const l = data.latency;
+    const total = Math.max(1, (l.retrieve_ms || 0) + (l.rerank_ms || 0) + (l.llm_ms || 0));
+    const pRet = ((l.retrieve_ms || 0) / total) * 100;
+    const pRer = ((l.rerank_ms || 0) / total) * 100;
+    const pLlm = ((l.llm_ms || 0) / total) * 100;
+    const latDiv = document.createElement('div');
+    latDiv.className = 'latency-block';
+    latDiv.innerHTML = `
+      <div class="latency-bar" aria-hidden="true">
+        <div class="lat-seg ret" style="width:${pRet.toFixed(1)}%"></div>
+        <div class="lat-seg rer" style="width:${pRer.toFixed(1)}%"></div>
+        <div class="lat-seg llm" style="width:${pLlm.toFixed(1)}%"></div>
+      </div>
+      <div class="latency-legend">
+        <span class="lat-item"><span class="lat-swatch" style="background:var(--accent)"></span>retrieve ${l.retrieve_ms} ms</span>
+        <span class="lat-item"><span class="lat-swatch" style="background:#9aa6b5"></span>rerank ${l.rerank_ms} ms</span>
+        <span class="lat-item"><span class="lat-swatch" style="background:#4cc38a"></span>llm ${l.llm_ms} ms</span>
+        <span class="lat-total">total ${l.total_ms} ms</span>
+      </div>
+    `;
+    wrap.appendChild(latDiv);
+  }
 
-function addUserMsg(text){
-  empty.style.display='none';
-  const turn=document.createElement('div');
-  turn.className='turn';
-  turn.innerHTML=`<div class="user-msg">${escHtml(text)}</div>`;
+  // Evidence sources drawer
+  if (data.sources && data.sources.length > 0) {
+    const srcWrap = document.createElement('div');
+    srcWrap.className = 'sources-wrap';
+    srcWrap.innerHTML = `<div class="sources-head"><span>Retrieved evidence (${data.sources.length})</span><span class="mono">±30 s window</span></div>`;
+    const list = document.createElement('div');
+    list.className = 'source-list';
+
+    data.sources.forEach(s => {
+      const url = ytUrl(s.number, s.timestamp);
+      const item = document.createElement('div');
+      item.className = 'source-item';
+      item.innerHTML = `
+        <div class="source-row">
+          <span class="timecode">${escHtml(s.timestamp)}</span>
+          <div class="source-meta">
+            <span class="source-vid">Video ${escHtml(s.number)}</span>
+            <span class="source-title">${escHtml(s.title || '')}</span>
+          </div>
+          <div class="source-actions">
+            <button type="button" class="icon-btn toggle-excerpt">Excerpt</button>
+            ${url ? `<a class="icon-btn" href="${url}" target="_blank" rel="noopener">Watch</a>` : ''}
+          </div>
+        </div>
+        <div class="source-excerpt">${escHtml(s.text || 'No excerpt available')}</div>
+      `;
+      item.querySelector('.toggle-excerpt').addEventListener('click', (e) => {
+        const open = item.classList.toggle('open');
+        e.currentTarget.textContent = open ? 'Hide' : 'Excerpt';
+      });
+      list.appendChild(item);
+    });
+    srcWrap.appendChild(list);
+    wrap.appendChild(srcWrap);
+  }
+
+  turn.appendChild(wrap);
+}
+
+async function send() {
+  const q = qInput.value.trim();
+  if (!q || sendBtn.disabled) return;
+  emptyState.style.display = 'none';
+  qInput.value = '';
+  qInput.style.height = 'auto';
+  updateScriptIndicator();
+
+  sendBtn.disabled = true;
+  stopBtn.style.display = 'inline-flex';
+  activeAbort = new AbortController();
+
+  const turn = document.createElement('div');
+  turn.className = 'turn';
+  turn.innerHTML = `<div class="user-bubble">${escHtml(q)}</div>`;
+  const loading = document.createElement('div');
+  loading.className = 'loading-bar';
+  loading.textContent = hasDevanagari(q) ? 'Searching dense index and reranking…' : 'Running BM25 + dense RRF and reranking…';
+  turn.appendChild(loading);
   chat.appendChild(turn);
   scrollBottom();
-  return turn;
-}
 
-function addThinking(turn){
-  const t=document.createElement('div');
-  t.className='thinking';
-  t.innerHTML=`<div class="thinking-dots"><span></span><span></span><span></span></div><span>retrieving context</span>`;
-  turn.appendChild(t);
-  scrollBottom();
-  return t;
-}
-
-function addAnswer(turn,thinking,data){
-  thinking.remove();
-  const assistant=document.createElement('div');
-  assistant.className='assistant-msg';
-  const bubble=document.createElement('div');
-  bubble.className='answer-bubble';
-  assistant.appendChild(bubble);
-  const meta=document.createElement('div');
-  meta.className='meta';
-  const sources=data.sources.map(s=>{
-    const url=ytUrl(s.number,s.timestamp);
-    return url
-      ?`<a class="source-chip" href="${url}" target="_blank" rel="noopener">▸ Video ${s.number} · ${s.timestamp}</a>`
-      :`<span class="source-chip">▸ Video ${s.number} · ${s.timestamp}</span>`;
-  }).join('');
-  const lat=data.latency;
-  meta.innerHTML=`${sources}<div class="latency"><span>${lat.retrieve_ms}ms retrieve</span><span>${lat.rerank_ms}ms rerank</span><span>${lat.llm_ms}ms llm</span></div>`;
-  assistant.appendChild(meta);
-  turn.appendChild(assistant);
-  scrollBottom();
-  bubble.innerHTML=marked.parse(data.answer);
-  const mermaidBlocks = bubble.querySelectorAll('code.language-mermaid');
-  if (mermaidBlocks.length > 0) {
-    mermaidBlocks.forEach((block) => {
-      const pre = block.parentElement;
-      if (pre && pre.tagName === 'PRE') {
-        const div = document.createElement('div');
-        div.className = 'mermaid';
-        div.style.textAlign = 'center';
-        div.style.padding = '1rem 0';
-        div.style.background = 'var(--surface2)';
-        div.style.borderRadius = '6px';
-        div.style.marginBottom = '0.75rem';
-        pre.replaceWith(div);
-        if (window.mermaid) {
-          try {
-            mermaid.render('mermaid-svg-' + Date.now() + '-' + Math.random().toString(36).substr(2, 9), block.textContent, (svgCode) => {
-              div.innerHTML = svgCode;
-            });
-          } catch (e) {
-            div.textContent = 'Mermaid syntax error';
-            console.error(e);
-          }
-        }
-      }
+  try {
+    const r = await fetch(`${API}/ask`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ question: q, k: Number(kSelect.value), history: history.slice(-8) }),
+      signal: activeAbort.signal
     });
-  }
-  scrollBottom();
-}
-
-function escHtml(str){return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
-
-async function send(){
-  const q=input.value.trim();
-  if(!q||btn.disabled)return;
-  btn.disabled=true;
-  input.value='';
-  input.style.height='auto';
-  const turn=addUserMsg(q);
-  const thinking=addThinking(turn);
-  try{
-    const r=await fetch(`${API}/ask`,{
-      method:'POST',
-      headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({question:q,history:history.slice(-8)})
-    });
-    const data=await r.json();
-    if(!r.ok){
-      const detail=Array.isArray(data.detail) ? data.detail[0] : data.detail;
-      const message=detail?.type === 'string_too_short'
-        ? 'Question too short, please enter at least 3 characters.'
-        : (typeof detail === 'string' ? detail : 'Unable to answer that question. Please try again.');
-      throw new Error(message);
+    const data = await r.json();
+    if (!r.ok) {
+      const d = Array.isArray(data.detail) ? data.detail[0] : data.detail;
+      const msg = (d && d.type === 'string_too_short')
+        ? 'Please enter at least 3 characters'
+        : (typeof d === 'string' ? d : 'Request failed');
+      throw new Error(msg);
     }
-    history.push({role:"user",content:q},{role:"assistant",content:data.answer});
-    if(history.length>8)history.splice(0,history.length-8);
-    addAnswer(turn,thinking,data);
-  }catch(e){
-    thinking.remove();
-    const err=document.createElement('div');
-    err.className='answer-bubble';
-    err.style.borderLeftColor='#f54242';
-    err.style.color='#f54242';
-    err.textContent=e.message || 'API error — is the server running?';
-    turn.appendChild(err);
-  }finally{
-    btn.disabled=false;
-    input.focus();
+    loading.remove();
+    history.push({ role: 'user', content: q }, { role: 'assistant', content: data.answer });
+    if (history.length > 8) history.splice(0, history.length - 8);
+    renderAssistantTurn(turn, q, data);
+  } catch (err) {
+    loading.remove();
+    const card = document.createElement('div');
+    card.className = 'answer-card error';
+    card.textContent = err.name === 'AbortError' ? 'Request cancelled' : (err.message || 'API error — check server status');
+    turn.appendChild(card);
+  } finally {
+    activeAbort = null;
+    sendBtn.disabled = false;
+    stopBtn.style.display = 'none';
+    qInput.focus();
     scrollBottom();
   }
 }
+
+/* Metrics & Ingest */
+const apiInput = document.getElementById('api-url-input');
+apiInput.value = API;
+document.getElementById('save-api-btn').addEventListener('click', () => {
+  const val = apiInput.value.trim().replace(/\/+$/, '');
+  if (!val) return;
+  API = val;
+  localStorage.setItem('ml_rag_api_url', API);
+  checkHealth();
+  loadMetrics();
+});
+document.getElementById('reset-api-btn').addEventListener('click', () => {
+  API = DEFAULT_API;
+  apiInput.value = API;
+  localStorage.removeItem('ml_rag_api_url');
+  checkHealth();
+  loadMetrics();
+});
+document.getElementById('refresh-metrics-btn').addEventListener('click', loadMetrics);
+
+async function loadMetrics() {
+  const box = document.getElementById('metrics-body');
+  box.innerHTML = `<div style="font-size:13px;color:var(--text-3);">Fetching ${escHtml(API)}/metrics…</div>`;
+  try {
+    const r = await fetch(`${API}/metrics`);
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    const m = await r.json();
+    if (!m.total_requests) {
+      box.innerHTML = `<div style="font-size:13px;color:var(--text-2);line-height:1.6;">No requests logged yet on this container instance. Run a query in the Ask tab, then click Refresh metrics.</div>`;
+      return;
+    }
+    const lat = m.latency || {};
+    const rows = ['total', 'retrieve', 'rerank', 'llm'].map(k => {
+      const s = lat[k] || {};
+      return `<tr>
+        <td class="model-name">${k}</td>
+        <td class="num">${s.mean_ms ?? '—'} ms</td>
+        <td class="num">${s.p50_ms ?? '—'} ms</td>
+        <td class="num">${s.p95_ms ?? '—'} ms</td>
+        <td class="num">${s.max_ms ?? '—'} ms</td>
+      </tr>`;
+    }).join('');
+    box.innerHTML = `
+      <div class="key-list" style="margin-bottom:16px;">
+        <div class="key-row"><span>Total requests</span><strong>${m.total_requests}</strong></div>
+        <div class="key-row"><span>Success rate</span><strong style="color:var(--pos);">${m.success_rate_pct}%</strong></div>
+        <div class="key-row"><span>Error count</span><strong>${m.error_count}</strong></div>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr><th>Stage</th><th class="num">Mean</th><th class="num">p50</th><th class="num">p95</th><th class="num">Max</th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table>
+      </div>
+    `;
+  } catch (e) {
+    box.innerHTML = `<div style="font-size:13px;color:var(--neg);">Unable to load metrics: ${escHtml(e.message)}</div>`;
+  }
+}
+
+document.getElementById('ingest-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const btn = document.getElementById('ingest-submit');
+  const msg = document.getElementById('ingest-msg');
+  const url = document.getElementById('ingest-url').value.trim();
+  const instructor = document.getElementById('ingest-instructor').value.trim() || 'Unknown';
+  const title = document.getElementById('ingest-title').value.trim();
+  msg.className = 'form-msg show';
+  msg.textContent = 'Submitting to /ingest…';
+  btn.disabled = true;
+  try {
+    const payload = { youtube_url: url, instructor };
+    if (title) payload.title = title;
+    const r = await fetch(`${API}/ingest`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.detail || `HTTP ${r.status}`);
+    msg.className = 'form-msg show ok';
+    msg.textContent = `Ingested video #${d.assigned_number} (${d.title})\nChunks added: ${d.chunks_added} · Total chunks: ${d.total_chunks}`;
+    e.target.reset();
+  } catch (err) {
+    msg.className = 'form-msg show err';
+    msg.textContent = err.message || 'Ingestion failed';
+  } finally {
+    btn.disabled = false;
+  }
+});
 </script>
 </body>
 </html>
