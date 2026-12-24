@@ -47,14 +47,14 @@ def _build_context(chunks:pd.DataFrame)->list[dict]:
             window=df[
                 (df["lecture_id"]==lid)&
                 (df["start"]>=start-30)&
-                (df["start"]<=start+30)
+                (df["start"]<=start+60)
             ].sort_values("start")
         else:
             lid=num
             window=df[
                 (df["number"]==row["number"])&
                 (df["start"]>=start-30)&
-                (df["start"]<=start+30)
+                (df["start"]<=start+60)
             ].sort_values("start")
         raw_url=row["url"] if has_url else None
         vid=str(row["video_id"]) if has_vid and pd.notna(row["video_id"]) else _extract_video_id(raw_url)
@@ -92,7 +92,8 @@ Rules:
 - Always cite the exact video ID and timestamp inline using [Video X | MMmSSs] copied verbatim from the excerpt header (for example [Video sq_01 | 2m15s] or [Video 12 | 4m30s]).
 - Use only the timestamps explicitly present in the context - never invent them.
 - Mention the instructor name when helpful, especially when synthesizing across multiple lectures.
-- If the topic is related to machine learning / STEM but NOT covered in the lecture excerpts below, say: "This topic isn't covered in this course. Try searching for it elsewhere."
+- If only part of the question is covered in the excerpts, answer the covered parts accurately with citations and briefly note which part is missing from the retrieved excerpts.
+- Only if NONE of the excerpts help answer the question and the topic is related to machine learning / STEM, say: "This topic isn't covered in this course. Try searching for it elsewhere."
 - If the question is completely unrelated to machine learning or STEM courses, say: "I can only answer questions about this ML course."
 - {lang_rule}
 - If you generate a mermaid diagram, ALWAYS wrap node text labels in double quotes (e.g. A["Step 1 & 2"]).
@@ -128,8 +129,8 @@ def _retrieve(
     )
 
 @traceable(name="rerank-crossencoder",run_type="retriever")
-def _rerank(query:str,results:pd.DataFrame,top_k:int=3)->pd.DataFrame:
-    return rerank(query,results,top_k=top_k)
+def _rerank(query:str,results:pd.DataFrame,top_k:int=3,context_df=None)->pd.DataFrame:
+    return rerank(query,results,top_k=top_k,context_df=context_df)
 
 @traceable(name="llm-groq",run_type="llm")
 def _llm(prompt:str)->str:
@@ -189,19 +190,42 @@ def answer(
     t=time.perf_counter()
     # Pull full rerank pool when diversifying so we can spread top-3 across lectures/instructors
     pool_size=min(len(results),max(k,10)) if diversify else 3
-    reranked_pool=_rerank(retrieval_query,results,top_k=pool_size)
+    reranked_pool=_rerank(retrieval_query,results,top_k=pool_size,context_df=_get_df())
     rerank_ms=round((time.perf_counter()-t)*1000)
     if diversify and len(reranked_pool)>3:
         records=reranked_pool.to_dict("records")
-        # First prefer 1 hit per instructor/lecture, then fill up to 3 if needed
-        picked=diversify_sources(records,max_per_lecture=1,top_k=3)
-        if len(picked)<3:
-            seen_ids={r["chunk_id"] for r in picked}
-            for r in records:
-                if r["chunk_id"] not in seen_ids:
-                    picked.append(r); seen_ids.add(r["chunk_id"])
+        top_score=float(records[0].get("rerank_score",0.0))
+        # Relative quality gate: only spread across lectures/instructors when alternate
+        # hits are genuinely competitive (within 2.5 logits of top hit).
+        qual_records=[
+            r for r in records
+            if float(r.get("rerank_score",-99.0))>=top_score-2.5
+        ]
+        picked=[]
+        if len(qual_records)>=2:
+            seen_inst=set()
+            seen_lec=set()
+            for r in qual_records:
+                inst=str(r.get("instructor",""))
+                lid=str(r.get("lecture_id") or r.get("number"))
+                if inst and inst not in seen_inst and lid not in seen_lec:
+                    picked.append(r); seen_inst.add(inst); seen_lec.add(lid)
                 if len(picked)>=3:
                     break
+            if len(picked)<3:
+                for r in qual_records:
+                    lid=str(r.get("lecture_id") or r.get("number"))
+                    if lid not in seen_lec:
+                        picked.append(r); seen_lec.add(lid)
+                    if len(picked)>=3:
+                        break
+        # Fill remaining slots strictly by raw rerank score
+        seen_ids={r["chunk_id"] for r in picked}
+        for r in records:
+            if r["chunk_id"] not in seen_ids:
+                picked.append(r); seen_ids.add(r["chunk_id"])
+            if len(picked)>=3:
+                break
         reranked=pd.DataFrame(picked)
     else:
         reranked=reranked_pool.head(3).reset_index(drop=True)
